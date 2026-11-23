@@ -12,12 +12,11 @@ const defaultForm = {
 function RegisterForm({ setUser }) {
   const navigate = useNavigate();
 
-  // State
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [inputs, setInputs] = useState(defaultForm);
+  const [image, setImage] = useState(null);
 
-  // Handlers
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
@@ -27,9 +26,15 @@ function RegisterForm({ setUser }) {
       setError("passwords does not match");
       return;
     }
-
+    const formData = new FormData();
+    formData.append("username", inputs.username);
+    formData.append("email", inputs.email);
+    formData.append("password", inputs.password);
+    if (image) {
+      formData.append("profilePic", image);
+    }
     try {
-      const res = await apiRequest("POST", inputs, "/api/auth/register");
+      const res = await apiRequest("POST", formData, "/api/auth/register");
 
       if (!res.ok) {
         setError(res.data.message || "registration failed");
@@ -39,13 +44,13 @@ function RegisterForm({ setUser }) {
       setSuccess(res.data.message || "registration successful");
       navigate("/");
       setInputs(defaultForm);
-      setUser(result.data.user);
+      setImage(null);
+      setUser(res.data.user);
     } catch (err) {
       setError(err.message || " registration failed");
     }
   }
 
-  // UI
   return (
     <div className="min-h-dvh w-full flex items-center justify-center bg-background text-white p-4 sm:p-6">
       <form
@@ -82,6 +87,17 @@ function RegisterForm({ setUser }) {
           placeholder="Username"
           required
           type="text"
+        />
+
+        <input
+          className="outline-none bg-surface border border-border focus:border-foreground focus:ring-2 focus:ring-foreground/20 px-4 py-3 w-full rounded-xl text-sm transition-all placeholder:text-muted"
+          name="profilePic"
+          accept="image/*"
+          onChange={(e) => {
+            setImage(e.target.files[0]);
+          }}
+          placeholder="profilePic link (optional)"
+          type="file"
         />
 
         <input

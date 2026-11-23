@@ -20,28 +20,41 @@ async function fetchData(method, data, endpoint) {
     };
   }
 }
+
 async function apiRequest(method, data, endpoint) {
   try {
+    const isFormData = data instanceof FormData;
+
     const res = await fetch(`${BASE_URL}${endpoint}`, {
       method: method,
       credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      ...(method !== "GET" && { body: JSON.stringify(data) }),
+      ...(!isFormData && {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }),
+      ...(method !== "GET" && {
+        body: isFormData ? data : JSON.stringify(data),
+      }),
     });
+
     const decodedData = await res.json();
+
     if (!res.ok) {
       return {
         ok: false,
         data: decodedData,
       };
     }
+
     return { ok: true, data: decodedData };
   } catch (err) {
     console.log("internal server error");
-    const error = { ok: false, data: { message: "internal server error" } };
-    return error;
+    return {
+      ok: false,
+      data: { message: "internal server error" },
+    };
   }
 }
+
 export default apiRequest;

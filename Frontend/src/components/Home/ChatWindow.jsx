@@ -52,7 +52,6 @@ const ChatWindow = ({
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-none border-0 bg-background text-white shadow-lg sm:rounded-xl sm:border sm:border-border">
-      {/* Chat Header */}
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-panel px-4 sm:px-5">
         <button
           onClick={() => setCurrentContact(null)}
@@ -64,11 +63,21 @@ const ChatWindow = ({
           </span>
         </button>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 flex gap-3 items-center">
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface">
+            <img
+              src={
+                currentContact.profilePic
+                  ? currentContact.profilePic
+                  : "https://img.icons8.com/nolan/1200/user-default.jpg"
+              }
+              alt={currentContact.username}
+              className="h-full w-full object-cover"
+            />
+          </div>
           <h2 className="truncate text-base font-semibold sm:text-lg">
             {currentContact.username}
           </h2>
-          <p className="text-xs text-muted">Conversation</p>
         </div>
       </div>
 

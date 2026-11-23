@@ -1,6 +1,7 @@
 const bcrypt = require("bcrypt");
 const userModel = require("../../models/user.model");
 const jwt = require("jsonwebtoken");
+const { uploadImage } = require("../../config/cloudinary");
 const cookieOptions = {
   httpOnly: true,
   secure: true,
@@ -16,13 +17,21 @@ async function logout(req, res) {
 }
 
 async function register(req, res) {
+  console.log(req.file);
   try {
     const { username, email, password } = req.body;
+    let profilePic = "";
+    if (req.file) {
+      const result = await uploadImage(req.file.buffer);
+      profilePic = result.secure_url;
+    }
+    console.log(profilePic);
     let hashedPassword = await bcrypt.hash(password, 10);
     const user = await userModel.create({
       username,
       email,
       password: hashedPassword,
+      profilePic,
     });
     let token = jwt.sign(
       { username: user.username, email: user.email, user: user._id },
@@ -76,7 +85,7 @@ async function login(req, res) {
     res.cookie("token", token, cookieOptions);
     return res.status(200).json({
       message: "login successful",
-      user: user.username,
+      user: { username: user.username, profilePic: user.profilePic },
     });
   } catch (err) {
     return res.status(500).json({

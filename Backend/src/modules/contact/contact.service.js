@@ -85,8 +85,8 @@ const getContacts = async (userId) => {
       .find({
         $or: [{ owner: userId }, { receiver: userId }],
       })
-      .populate("owner", "username email ")
-      .populate("receiver", "username email");
+      .populate("owner", "username email  profilePic")
+      .populate("receiver", "username email profilePic");
     return {
       statusCode: 200,
       success: true,

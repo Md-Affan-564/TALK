@@ -6,7 +6,6 @@ import apiRequest from "../../services/api";
 import socket from "../../services/socket";
 
 const Home = ({ user, setUser }) => {
-  // State
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [contacts, setContacts] = useState([]);
@@ -14,7 +13,6 @@ const Home = ({ user, setUser }) => {
   const [messages, setMessages] = useState([]);
   const [conversationId, setConversationId] = useState(null);
 
-  // Functions
   async function fetchMessages() {
     try {
       setMessages([]);
@@ -113,10 +111,8 @@ const Home = ({ user, setUser }) => {
     fetchMessages();
   }, [currentContact]);
 
-  // UI
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background text-white md:gap-4 md:p-4">
-      {/* Sidebar */}
       <div
         className={`${
           currentContact ? "hidden" : "flex"

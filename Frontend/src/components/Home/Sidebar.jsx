@@ -15,10 +15,8 @@ const Sidebar = ({
   user,
   setUser,
 }) => {
-  // Navigation
   const navigate = useNavigate();
 
-  // Handlers
   async function handleRemoveContact(contactId) {
     try {
       setError("");
@@ -87,7 +85,20 @@ const Sidebar = ({
       <div className="mb-7 min-w-0">
         <p className="mb-1 text-sm text-muted">Welcome back,</p>
 
-        <h2 className="truncate text-xl font-semibold">{user.username}</h2>
+        <div className="flex items-center gap-2">
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface">
+            <img
+              src={
+                user.profilePic
+                  ? user.profilePic
+                  : "https://img.icons8.com/nolan/1200/user-default.jpg"
+              }
+              alt={user.username}
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <h2 className="truncate text-xl font-semibold">{user.username}</h2>
+        </div>
       </div>
 
       {/* Contacts Heading */}
@@ -102,6 +113,7 @@ const Sidebar = ({
       {/* Contact List */}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
         {contacts.map((contact) => {
+          console.log(contact.profilePic);
           return (
             <div
               key={contact._id}
@@ -116,6 +128,17 @@ const Sidebar = ({
               }`}
             >
               <div className="flex min-w-0 items-center justify-between gap-2">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface">
+                  <img
+                    src={
+                      contact.profilePic
+                        ? contact.profilePic
+                        : "https://img.icons8.com/nolan/1200/user-default.jpg"
+                    }
+                    alt={contact.username}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
                 <h3 className="truncate text-sm font-semibold">
                   {contact.username}
                 </h3>
@@ -141,7 +164,6 @@ const Sidebar = ({
         })}
       </div>
 
-      {/* Add Contact */}
       <div className="mt-4 shrink-0">
         <AddForm
           email={email}
