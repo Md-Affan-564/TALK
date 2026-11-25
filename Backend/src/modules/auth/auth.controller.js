@@ -17,7 +17,6 @@ async function logout(req, res) {
 }
 
 async function register(req, res) {
-  console.log(req.file);
   try {
     const { username, email, password } = req.body;
     let profilePic = "";
@@ -25,7 +24,6 @@ async function register(req, res) {
       const result = await uploadImage(req.file.buffer);
       profilePic = result.secure_url;
     }
-    console.log(profilePic);
     let hashedPassword = await bcrypt.hash(password, 10);
     const user = await userModel.create({
       username,

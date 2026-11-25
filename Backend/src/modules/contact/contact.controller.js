@@ -59,10 +59,10 @@ const getContactsController = async (req, res) => {
         _id.toString() === contact.owner._id.toString()
           ? contact.receiver
           : contact.owner;
-
       return {
         contactId: contact._id,
-        ...user.toObject(),
+        ...user,
+        lastMessage: contact.lastMessage,
       };
     });
     return res.status(result.statusCode).json({

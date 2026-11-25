@@ -1,4 +1,5 @@
 const messageModel = require("../../models/message.model");
+const conversationModel = require("../../models/conversation.model");
 const {
   getConversation,
   getOrCreateConversation,
@@ -52,6 +53,13 @@ async function sendMessage(sender, receiver, text) {
       return conversation;
     }
     const result = await saveMessage(conversation.data._id, sender, text);
+    if (!result.success) {
+      return result;
+    }
+    const updateLastMsg = await conversationModel.updateOne(
+      { _id: conversation.data._id },
+      { lastMessage: result.data._id }
+    );
     return result;
   } catch (err) {
     console.log(err.message);

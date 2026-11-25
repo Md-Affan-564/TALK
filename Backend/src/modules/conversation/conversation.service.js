@@ -2,13 +2,15 @@ const conversationModel = require("../../models/conversation.model");
 
 async function getConversation(senderId, receiverId) {
   try {
-    const conversation = await conversationModel.findOne({
-      $and: [
-        { participants: senderId },
-        { participants: receiverId },
-        { deletedBy: { $ne: senderId } },
-      ],
-    });
+    const conversation = await conversationModel
+      .findOne({
+        $and: [
+          { participants: senderId },
+          { participants: receiverId },
+          { deletedBy: { $ne: senderId } },
+        ],
+      })
+      .populate("lastMessage");
     if (!conversation) {
       return {
         success: false,
@@ -16,6 +18,7 @@ async function getConversation(senderId, receiverId) {
         message: "conversation not found",
       };
     }
+    console.log(conversation);
     return {
       success: true,
       statusCode: 200,

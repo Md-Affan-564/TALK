@@ -1,5 +1,6 @@
 const userModel = require("../../models/user.model");
 const contactModel = require("../../models/contact.model");
+const conversationModel = require("../../models/conversation.model");
 async function removeContact(userId, contactId) {
   try {
     const contact = await contactModel.findOneAndDelete({
@@ -85,12 +86,29 @@ const getContacts = async (userId) => {
       .find({
         $or: [{ owner: userId }, { receiver: userId }],
       })
-      .populate("owner", "username email  profilePic")
+      .populate("owner", "username email profilePic")
       .populate("receiver", "username email profilePic");
+    const updatedContacts = await Promise.all(
+      contacts.map(async (contact) => {
+        const conversation = await conversationModel
+          .findOne({
+            $and: [
+              { participants: contact.owner._id },
+              { participants: contact.receiver._id },
+              { deletedBy: { $ne: userId } },
+            ],
+          })
+          .populate("lastMessage");
+        return {
+          ...contact.toObject(),
+          lastMessage: conversation?.lastMessage || null,
+        };
+      })
+    );
     return {
       statusCode: 200,
       success: true,
-      data: contacts,
+      data: updatedContacts,
     };
   } catch (error) {
     return {

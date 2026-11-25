@@ -17,6 +17,15 @@ const Sidebar = ({
 }) => {
   const navigate = useNavigate();
 
+  function formatMessageTime(date) {
+    if (!date) return "";
+
+    return new Date(date).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
   async function handleRemoveContact(contactId) {
     try {
       setError("");
@@ -62,58 +71,55 @@ const Sidebar = ({
     }
   }
 
-  // UI
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-none border-0 bg-panel p-4 text-white sm:rounded-xl sm:border sm:border-border sm:p-5">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-panel text-white sm:rounded-xl sm:border sm:border-border">
       {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-border px-4 py-4 sm:px-5">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
           Talk
         </h1>
 
         <button
-          onClick={() => {
-            handleLogout();
-          }}
-          className="rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-medium text-muted transition-all duration-200 hover:border-danger/50 hover:bg-danger/10 hover:text-danger active:scale-95"
+          onClick={handleLogout}
+          className="rounded-lg px-3 py-2 text-xs font-medium text-muted transition hover:bg-danger/10 hover:text-danger"
         >
           Logout
         </button>
       </div>
 
-      {/* User Info */}
-      <div className="mb-7 min-w-0">
-        <p className="mb-1 text-sm text-muted">Welcome back,</p>
+      {/* User Profile */}
+      <div className="flex items-center gap-3 border-b border-border px-4 py-4 sm:px-5">
+        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-surface">
+          <img
+            src={
+              user.profilePic ||
+              "https://img.icons8.com/nolan/1200/user-default.jpg"
+            }
+            alt={user.username}
+            className="h-full w-full object-cover"
+          />
+        </div>
 
-        <div className="flex items-center gap-2">
-          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface">
-            <img
-              src={
-                user.profilePic
-                  ? user.profilePic
-                  : "https://img.icons8.com/nolan/1200/user-default.jpg"
-              }
-              alt={user.username}
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <h2 className="truncate text-xl font-semibold">{user.username}</h2>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-muted">Signed in as</p>
+          <h2 className="truncate text-sm font-semibold">{user.username}</h2>
         </div>
       </div>
 
-      {/* Contacts Heading */}
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
-          Chats
+      {/* Chats Heading */}
+      <div className="flex items-center justify-between px-4 pb-3 pt-5 sm:px-5">
+        <h2 className="text-xs font-semibold uppercase tracking-widest text-muted">
+          Messages
         </h2>
 
-        <span className="text-xs text-muted">{contacts.length}</span>
+        <span className="rounded-full bg-surface px-2.5 py-1 text-xs text-muted">
+          {contacts.length}
+        </span>
       </div>
 
       {/* Contact List */}
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pr-1">
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-2">
         {contacts.map((contact) => {
-          console.log(contact.profilePic);
           return (
             <div
               key={contact._id}
@@ -121,50 +127,79 @@ const Sidebar = ({
                 setCurrentContact(contact);
                 navigate("/");
               }}
-              className={`group min-w-0 cursor-pointer rounded-xl border p-3 transition-all duration-200 active:scale-[0.99] ${
+              className={`group flex min-w-0 cursor-pointer items-center gap-3 rounded-xl px-3 py-3 transition-colors ${
                 currentContact?._id === contact._id
-                  ? "border-foreground/50 bg-foreground/10"
-                  : "border-transparent bg-surface hover:border-border hover:bg-[#222222]"
+                  ? "bg-foreground/10"
+                  : "hover:bg-surface"
               }`}
             >
-              <div className="flex min-w-0 items-center justify-between gap-2">
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface">
-                  <img
-                    src={
-                      contact.profilePic
-                        ? contact.profilePic
-                        : "https://img.icons8.com/nolan/1200/user-default.jpg"
-                    }
-                    alt={contact.username}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <h3 className="truncate text-sm font-semibold">
-                  {contact.username}
-                </h3>
-
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleRemoveContact(contact.contactId);
-                  }}
-                  className="shrink-0 rounded-lg px-2.5 py-1.5 text-xs text-danger transition-colors hover:bg-danger/10 active:scale-95"
-                >
-                  Remove
-                </button>
+              {/* Avatar */}
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-surface">
+                <img
+                  src={
+                    contact.profilePic ||
+                    "https://img.icons8.com/nolan/1200/user-default.jpg"
+                  }
+                  alt={contact.username}
+                  className="h-full w-full object-cover"
+                />
               </div>
 
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <p className="truncate text-xs text-muted">Last message</p>
+              {/* Contact Details */}
+              <div className="min-w-0 flex-1 border-b border-border/60 pb-3 group-last:border-b-0">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="truncate text-sm font-semibold text-white">
+                    {contact.username}
+                  </h3>
 
-                <p className="shrink-0 text-xs text-muted/70">10:30</p>
+                  <span className="shrink-0 text-[10px] text-muted">
+                    {contact.lastMessage
+                      ? formatMessageTime(contact.lastMessage.createdAt)
+                      : ""}
+                  </span>
+                </div>
+
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <p className="truncate text-xs text-muted">
+                    {contact.lastMessage
+                      ? `${
+                          contact.lastMessage.sender === user._id
+                            ? "You"
+                            : contact.username
+                        }: ${contact.lastMessage.text}`
+                      : "No messages yet"}
+                  </p>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveContact(contact.contactId);
+                    }}
+                    title="Remove contact"
+                    className="shrink-0 rounded-md px-2 py-1 text-[10px] text-muted opacity-100 transition hover:bg-danger/10 hover:text-danger sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
             </div>
           );
         })}
+
+        {contacts.length === 0 && (
+          <div className="flex flex-1 flex-col items-center justify-center px-5 text-center">
+            <p className="text-sm font-medium text-muted">
+              No conversations yet
+            </p>
+            <p className="mt-1 text-xs text-muted/70">
+              Add a contact to start chatting.
+            </p>
+          </div>
+        )}
       </div>
 
-      <div className="mt-4 shrink-0">
+      {/* Add Contact */}
+      <div className="shrink-0 border-t border-border p-4 sm:p-5">
         <AddForm
           email={email}
           error={error}
