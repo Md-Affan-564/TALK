@@ -1,38 +1,24 @@
-import React, { useCallback, useEffect, useState } from "react";
-import apiRequest from "./services/api";
-import { Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import RegisterForm from "./components/auth/RegisterForm";
 import Home from "./components/Home/Home";
 import Login from "./components/auth/Login";
+import useAuth from "./Hooks/useAuth";
+import Loading from "./components/Loading";
 
 function PublicRoute({ user, children }) {
   return user ? <Navigate to="/" replace /> : children;
 }
+
 function ProtectedRoute({ user, children }) {
   return user ? children : <Navigate to="/login" replace />;
 }
 
 function App() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const authorize = useCallback(async () => {
-    setLoading(true);
-    try {
-      const result = await apiRequest("GET", null, "/api/auth/me");
-      if (result.ok) {
-        setUser(result.data.user);
-      }
-    } catch (error) {
-      console.log(error.message);
-    } finally {
-      setLoading(false);
-    }
-  });
-  useEffect(() => {
-    authorize();
-  }, []);
+  const { user, setUser, loading } = useAuth();
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) {
+    return <Loading />;
+  }
 
   return (
     <Routes>
@@ -65,4 +51,5 @@ function App() {
     </Routes>
   );
 }
+
 export default App;

@@ -65,6 +65,9 @@ const addContact = async (userId, email) => {
       owner: userId,
       receiver: receiver._id,
     });
+    const conversation = await conversationModel.create({
+      participants: [userId, receiver._id],
+    });
     return {
       success: true,
       data: contact,

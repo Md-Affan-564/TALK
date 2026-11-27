@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Main Chat</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar – Navigation -->
+    <aside class="w-80 shrink-0 min-h-[1024px] bg-surface-container-low border-r border-outline-variant hidden md:flex flex-col justify-between p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+
+        <!-- TALK Brand Identity -->
+        <div class="flex items-center justify-between px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tracking-tight">TALK</span>
+          </div>
+          <button type="button" aria-label="New conversation" class="w-9 h-9 rounded-full bg-terracotta-soft text-on-surface hover:bg-accent hover:text-on-accent flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]">edit_square</span>
+          </button>
+        </div>
+
+        <!-- Minimal User Profile Card -->
+        <div class="p-gutter-sm rounded-md bg-surface-container-lowest border border-outline-variant flex items-center gap-gutter-sm">
+          <div class="relative shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1g-3iN894U2YQiOLXuEE0WR3OLAB0OKins9FmWd-s3SUKd8X_78Gwhl2PufYk4hl1WxaHsTej7kBXmEAiCmiWi-XGc6Im55FFf9TtE6OwlY55cXW8Awdkd8os9H38v2bc2qn6HTFIjfqSrb3I3-E5jidAZ-xGFeR7D5SmAezFW3p5MBOrd-UiDe38qyUwp6L8XIImFILqngxxV4SAYwTcLhEaoTPlnWIw56ujAfeyg_fCeredqA" alt="Julian Mercer" class="w-10 h-10 rounded-full object-cover">
+            <span class="w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container-lowest absolute bottom-0 right-0"></span>
+          </div>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Julian Mercer</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Online · Studio</span>
+          </div>
+        </div>
+
+        <!-- Search Contacts -->
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-outline absolute left-3 pointer-events-none">search</span>
+          <input type="search" placeholder="Search people &amp; threads..." class="w-full rounded-full bg-surface-container-lowest text-on-surface placeholder:text-outline border border-outline-variant pl-9 pr-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change ease-state-change">
+        </div>
+
+        <!-- Organized Contact List -->
+        <nav aria-label="Contacts" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline px-gutter-sm pb-1">Conversations</span>
+
+          <!-- Active Contact: Claire Vance -->
+          <a href="#claire" aria-current="page" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-peach-bubble border border-accent/40 transition-colors duration-state-change ease-state-change">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-11 h-11 rounded-full object-cover">
+              <span class="w-2.5 h-2.5 rounded-full bg-success border-2 border-peach-bubble absolute bottom-0 right-0"></span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-peach-bubble truncate">Claire Vance</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">10:42</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Sent 2 studio swatches</span>
+            </div>
+          </a>
+
+          <!-- Unread Contact: Nora Lindqvist -->
+          <a href="#nora" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAkejyJvxRQNFXjGHyI2QmnVbxHu3oUOMOan_x07Mzi0-S1iP50cbDSkkQ8EZ1bProFY_R5RcxQq1xbc_nFkkwfHXpjpvtsjygcpF9yhJ_KeEYItCKRZiQI_i4oRnCl0umk0Q2EPdQBD1hQ3pDVZVDYwBbOMKvsnWyAoo4ypiZMVVKC0vtiBVBhgHxIUdj0mbaGiYDwfQn7IiejChQCZ6Ku9gQ2ApsVchBvrk1qzJwpMvFrdw" alt="Nora Lindqvist" class="w-11 h-11 rounded-full object-cover">
+              <span class="w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container-low absolute bottom-0 right-0"></span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Nora Lindqvist</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent-text tabular-nums">09:50</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Can we move Friday&#39;s review?</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums shrink-0">2</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Contact: Studio Botanicals -->
+          <a href="#botanicals" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="w-11 h-11 rounded-full bg-sage-bubble text-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm">SB</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Studio Botanicals</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">Yesterday</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline truncate">Ceramic planters arrived!</span>
+            </div>
+          </a>
+
+          <!-- Contact: Mateo Silva -->
+          <a href="#mateo" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="w-11 h-11 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm">MS</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Mateo Silva</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">Tue</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline truncate">See you at the gallery opening</span>
+            </div>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Minimal Bottom Settings & Profile Nav -->
+      <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <a href="#profile" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+          <span data-design-text-token="label-md">Profile</span>
+        </a>
+        <a href="#settings" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          <span data-design-text-token="label-md">Preferences</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Center – Conversation Area -->
+    <div class="flex-1 min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- Conversation Header -->
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="relative shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-10 h-10 rounded-full object-cover">
+            <span class="w-2.5 h-2.5 rounded-full bg-success border-2 border-surface absolute bottom-0 right-0"></span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface truncate">Claire Vance</h1>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Online · Last message 2m ago</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" aria-label="Voice call" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]">call</span>
+          </button>
+          <button type="button" aria-label="Video call" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]">videocam</span>
+          </button>
+          <button type="button" aria-label="Toggle contact info" class="w-9 h-9 rounded-full bg-sage-bubble text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]">dock_to_left</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Message Stream -->
+      <main class="flex-1 px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md max-w-2xl mx-auto w-full">
+
+        <div class="flex justify-center py-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline bg-surface-container-low border border-outline-variant rounded-full px-gutter-md py-1">Today</span>
+        </div>
+
+        <!-- Incoming Message (Soft Peach) -->
+        <article class="flex items-end gap-gutter-sm max-w-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-7 h-7 rounded-full object-cover shrink-0 mb-1">
+          <div class="bg-peach-bubble text-on-peach-bubble rounded-lg rounded-bl-sm px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+              Morning Julian! I pulled the warm ivory and terracotta paper samples for the print catalog.
+            </p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums self-end">10:34</span>
+          </div>
+        </article>
+
+        <!-- Outgoing Message (Muted Sage) -->
+        <article class="flex items-end justify-end gap-gutter-sm self-end max-w-md">
+          <div class="bg-sage-bubble text-on-sage-bubble rounded-lg rounded-br-sm px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+              Oh nice! How does the terracotta look next to the forest green ink?
+            </p>
+            <div class="flex items-center justify-end gap-1">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">10:36</span>
+              <span class="material-symbols-outlined text-[15px] text-primary">done_all</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Incoming Image + Caption Message (Soft Peach) -->
+        <article class="flex items-end gap-gutter-sm max-w-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-7 h-7 rounded-full object-cover shrink-0 mb-1">
+          <div class="bg-peach-bubble text-on-peach-bubble rounded-lg rounded-bl-sm p-gutter-sm flex flex-col gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb-2svTz9rbs7td1vHG0ANvBAzOiVBMsXGmPEv5dwTjM-TGWa-97zTAoqLjfSDE8qAnCnJ1CvyYpzN07J0NUBYMgKINkSeWEnBTytKjclacJaZQm_RTFJJElIVLYVtMvUeZxoRYffhS0f3_sxzA3fLiPE66izg28nMugR8W3IfHhe7WOpXuxeL04WVUBouitODA8Xk0qg9qgmwDqf54C7nJFy9D5FinxzMUugKLqilv_KXJEjpIguAzA" alt="Terracotta and sage paper swatches on oak desk" class="w-full h-44 object-cover rounded-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md px-gutter-xs text-pretty">
+              Here&#39;s a quick shot on my desk—the matte texture feels super warm in morning light.
+            </p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums self-end px-gutter-xs">10:40</span>
+          </div>
+        </article>
+
+        <!-- Outgoing File Attachment Message (Muted Sage) -->
+        <article class="flex items-end justify-end gap-gutter-sm self-end max-w-md">
+          <div class="bg-sage-bubble text-on-sage-bubble rounded-lg rounded-br-sm p-gutter-sm flex flex-col gap-gutter-sm">
+            <div class="p-gutter-sm rounded-md bg-surface-container-lowest border border-outline-variant flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded bg-terracotta-soft text-accent-text flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">description</span>
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Autumn_Catalog_Layout.pdf</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">4.2 MB · PDF</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-primary shrink-0">download</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md px-gutter-xs text-pretty">
+              Love those swatches. Dropped the updated spread PDF here for our 2 PM review!
+            </p>
+            <div class="flex items-center justify-end gap-1 px-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">10:42</span>
+              <span class="material-symbols-outlined text-[15px] text-primary">done_all</span>
+            </div>
+          </div>
+        </article>
+
+      </main>
+
+      <!-- Bottom Message Input Area -->
+      <footer class="bg-surface border-t border-outline-variant px-gutter-lg py-gutter-md">
+        <div class="max-w-2xl mx-auto rounded-full bg-surface-container-lowest border border-outline-variant focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 px-gutter-md py-gutter-xs flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+          <button type="button" aria-label="Add emoji" class="w-9 h-9 rounded-full text-on-surface-variant hover:text-accent-text hover:bg-terracotta-soft flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]">mood</span>
+          </button>
+          <button type="button" aria-label="Attach file" class="w-9 h-9 rounded-full text-on-surface-variant hover:text-primary hover:bg-sage-bubble flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]">attach_file</span>
+          </button>
+          <input type="text" placeholder="Write a message to Claire..." class="flex-1 bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none">
+          <button type="button" aria-label="Send message" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Send</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Right Panel – Contact Information -->
+    <aside class="w-72 shrink-0 min-h-[1024px] bg-surface-container-lowest border-l border-outline-variant hidden lg:flex flex-col p-gutter-lg gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center justify-between">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-outline">Contact info</span>
+        <button type="button" aria-label="Collapse panel" class="w-8 h-8 rounded-full text-outline hover:text-on-surface hover:bg-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <div class="relative">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-20 h-20 rounded-full object-cover border-2 border-peach-bubble">
+          <span class="w-3.5 h-3.5 rounded-full bg-success border-2 border-surface-container-lowest absolute bottom-1 right-1"></span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Claire Vance</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Online · Print &amp; Editorial Lead</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty pt-gutter-xs">
+          Curating tactile paper palettes, risograph editions, and sunlit studio spaces in Portland.
+        </p>
+      </div>
+
+      <!-- Shared Media Grid -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Shared media</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent-text tabular-nums">14 items</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb-2svTz9rbs7td1vHG0ANvBAzOiVBMsXGmPEv5dwTjM-TGWa-97zTAoqLjfSDE8qAnCnJ1CvyYpzN07J0NUBYMgKINkSeWEnBTytKjclacJaZQm_RTFJJElIVLYVtMvUeZxoRYffhS0f3_sxzA3fLiPE66izg28nMugR8W3IfHhe7WOpXuxeL04WVUBouitODA8Xk0qg9qgmwDqf54C7nJFy9D5FinxzMUugKLqilv_KXJEjpIguAzA" alt="Paper swatches" class="w-full h-24 object-cover rounded-md border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDCKCrMTOwtfbrtYltOkMUeXUzvkokR_CnFA4aPPamUYY35dCGFr0G3MS8Tb3gTYGiJbj1XsQ21lhJUZDlGHVksR38Cnr5wj4ATRpI8qMPu9u9jhpofR9KEtGvhtZ6cieP8kw4YdIeLGg_yI2z4bSjriGRYuAjSG8p4pC5X7ITGp-eu7lsQD0J3sfUjwL5x9wpz5HZ1nShu1NtTl4nl9ewDrxOHm2vuavlsRLTv15_S9UvvR-ryb_-K" alt="Studio desk" class="w-full h-24 object-cover rounded-md border border-outline-variant">
+        </div>
+      </div>
+
+      <!-- Shared Files -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Shared files</span>
+        <div class="p-gutter-sm rounded-md bg-surface-container-low border border-outline-variant flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-accent shrink-0">description</span>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Autumn_Catalog_Layout.pdf</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">4.2 MB</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+
+</body></html>

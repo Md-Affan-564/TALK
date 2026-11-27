@@ -11,19 +11,19 @@ const Message = ({ message, user }) => {
       }`}
     >
       <div
-        className={`flex w-fit max-w-[85%] flex-col gap-1 rounded-2xl px-3 py-2 shadow-sm sm:max-w-[75%] ${
+        className={`flex w-fit max-w-[85%] flex-col gap-1 rounded-lg px-3 py-2 sm:max-w-[75%] ${
           isOwnMessage
-            ? "rounded-br-sm bg-foreground text-white"
-            : "rounded-bl-sm border border-border bg-surface text-slate-100"
+            ? "rounded-br-sm bg-sage-bubble text-on-sage-bubble"
+            : "rounded-bl-sm bg-peach-bubble text-on-peach-bubble"
         }`}
       >
-        <p className="break-words whitespace-pre-wrap text-sm leading-relaxed">
+        <p className="break-words whitespace-pre-wrap font-body text-body-md leading-relaxed">
           {message.text}
         </p>
 
         <p
-          className={`text-right text-[10px] ${
-            isOwnMessage ? "text-blue-100/80" : "text-muted"
+          className={`self-end font-mono text-[10px] tabular-nums ${
+            isOwnMessage ? "text-on-surface-variant" : "text-on-surface-variant"
           }`}
         >
           {new Date(message.createdAt).toLocaleTimeString([], {

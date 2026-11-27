@@ -19,12 +19,13 @@ const AddForm = ({ email, setEmail, error, setError, getContacts }) => {
   }
 
   return (
-    <>
-      <form onSubmit={submitHandler} className="flex w-full gap-2">
+    <div className="w-full">
+      <form onSubmit={submitHandler} className="flex w-full items-center gap-2">
         <input
-          className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-3 text-sm text-white outline-none transition placeholder:text-muted focus:border-foreground focus:ring-2 focus:ring-foreground/20"
+          className="min-w-0 flex-1 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-2.5 font-body text-body-sm text-on-surface outline-none transition-colors duration-state-change placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/15"
           type="email"
-          placeholder="Enter email..."
+          placeholder="Add contact by email..."
+          aria-label="Contact email"
           value={email}
           required={true}
           onChange={(e) => {
@@ -32,15 +33,30 @@ const AddForm = ({ email, setEmail, error, setError, getContacts }) => {
           }}
         />
 
-        <input
-          className="shrink-0 cursor-pointer rounded-xl bg-foreground px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-accent active:scale-95"
+        <button
           type="submit"
-          value="Add"
-        />
+          className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 font-label text-label-md text-on-primary transition-colors duration-state-change hover:bg-secondary active:scale-95"
+        >
+          <span>Add</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
       </form>
 
-      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
-    </>
+      {error && (
+        <p className="mt-2 px-2 font-body text-body-sm text-error">{error}</p>
+      )}
+    </div>
   );
 };
 

@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Login</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2 bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Editorial Showcase -->
+    <div class="hidden lg:flex flex-col justify-between p-gutter-xl bg-sage-bubble border-r border-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">TALK</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-lg max-w-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB7UgBzOTI_wu1pcSFZU01PAl2ZfJHrDIlSdusuUqscPWtbgZLs_kH2fnnxxkieJDW5SeJibZiZwa8byBOMtGD3dd3rX56ilbXKSz9Wg3-QinIe7fFdv3M35SGpBWIWtjoO1qdtG_ey3ELuJXM0oAWJlwAGwCi94g128c_mFHEM9UA-QI9GB2NF3XzRNmMlyHZPBRdCE_Ap3ImFSEF6S5tXX6MMupql_a-B5QzUBNBGW4hX6uqQXdjR5iQ" alt="TALK editorial artwork" class="w-full h-72 object-cover rounded-xl border border-outline-variant">
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+          Conversations with warmth and room to breathe.
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+          Real-time messaging crafted without the noise—built for studios, close teams, and thoughtful daily check-ins.
+        </p>
+      </div>
+
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">End-to-end encrypted · Studio Edition</span>
+    </div>
+
+    <!-- Right Sign-In Form -->
+    <main class="flex items-center justify-center p-gutter-xl">
+      <div class="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-accent-text">Welcome back</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Sign in to TALK</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Enter your email and password to rejoin your conversations.
+          </p>
+        </div>
+
+        <form class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email address</span>
+            <input type="email" placeholder="julian@studio.co" class="w-full rounded bg-surface-container-low text-on-surface placeholder:text-outline border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+              <a href="#forgot" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">Forgot password?</a>
+            </div>
+            <input type="password" placeholder="••••••••••••" class="w-full rounded bg-surface-container-low text-on-surface placeholder:text-outline border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <button type="submit" class="w-full py-gutter-sm px-gutter-lg rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+        </form>
+
+        <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-center gap-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">New to TALK?</span>
+          <a href="#register" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Create an account</a>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

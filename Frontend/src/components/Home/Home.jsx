@@ -4,7 +4,7 @@ import ChatWindow from "./ChatWindow";
 import fetchData from "../../services/api";
 import apiRequest from "../../services/api";
 import socket from "../../services/socket";
-
+import Logout from "../auth/Logout";
 const Home = ({ user, setUser }) => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -12,6 +12,7 @@ const Home = ({ user, setUser }) => {
   const [currentContact, setCurrentContact] = useState(null);
   const [messages, setMessages] = useState([]);
   const [conversationId, setConversationId] = useState(null);
+  const [logout, setLogout] = useState(false);
 
   async function fetchMessages() {
     try {
@@ -112,42 +113,54 @@ const Home = ({ user, setUser }) => {
   }, [currentContact]);
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-background text-white md:gap-4 md:p-4">
-      <div
-        className={`${
-          currentContact ? "hidden" : "flex"
-        } w-full md:flex md:w-1/4 md:min-w-[280px] md:max-w-[360px]`}
-      >
-        <Sidebar
-          email={email}
-          setEmail={setEmail}
-          setError={setError}
-          error={error}
-          contacts={contacts}
-          getContacts={getContacts}
-          currentContact={currentContact}
-          setCurrentContact={setCurrentContact}
-          user={user}
-          setUser={setUser}
-        />
+    <>
+      <div className="flex h-dvh w-full overflow-hidden bg-background text-white md:gap-4 md:p-4">
+        <div
+          className={`${
+            currentContact ? "hidden" : "flex"
+          } w-full md:flex md:w-1/4 md:min-w-[280px] md:max-w-[360px]`}
+        >
+          <Sidebar
+            email={email}
+            setEmail={setEmail}
+            setError={setError}
+            error={error}
+            contacts={contacts}
+            getContacts={getContacts}
+            currentContact={currentContact}
+            setCurrentContact={setCurrentContact}
+            user={user}
+            setUser={setUser}
+            setLogout={setLogout}
+          />
+        </div>
+
+        {/* Chat Window */}
+        <div
+          className={`${
+            currentContact ? "flex" : "hidden"
+          } w-full min-w-0 md:flex md:flex-1`}
+        >
+          <ChatWindow
+            user={user}
+            setError={setError}
+            setMessages={setMessages}
+            messages={messages}
+            currentContact={currentContact}
+            setCurrentContact={setCurrentContact}
+          />
+        </div>
       </div>
 
-      {/* Chat Window */}
-      <div
-        className={`${
-          currentContact ? "flex" : "hidden"
-        } w-full min-w-0 md:flex md:flex-1`}
-      >
-        <ChatWindow
-          user={user}
+      {logout && (
+        <Logout
+          logout={logout}
+          setLogout={setLogout}
           setError={setError}
-          setMessages={setMessages}
-          messages={messages}
-          currentContact={currentContact}
-          setCurrentContact={setCurrentContact}
+          setUser={setUser}
         />
-      </div>
-    </div>
+      )}
+    </>
   );
 };
 
