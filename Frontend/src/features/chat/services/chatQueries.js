@@ -23,10 +23,15 @@ export const useMarkMessagesAsRead = (conversationId, contactId, userId) => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () => markMessagesAsRead(conversationId),
+    mutationFn: (messageIds) => markMessagesAsRead(conversationId, messageIds),
 
-    onSuccess: (result) => {
+    onSuccess: (result, messageIds) => {
       if (!result.ok || !result.data?.success) return;
+
+      const updatedIds = new Set(
+        (result.data?.data?.messageIds || messageIds || []).map(String)
+      );
+      if (updatedIds.size === 0) return;
 
       queryClient.setQueryData(queryKeys.messages(contactId), (oldData) => {
         const messages = oldData?.data?.data;
@@ -38,7 +43,8 @@ export const useMarkMessagesAsRead = (conversationId, contactId, userId) => {
           data: {
             ...oldData.data,
             data: messages.map((message) =>
-              String(message.sender?._id ?? message.sender) !== String(userId)
+              String(message.sender?._id ?? message.sender) !==
+                String(userId) && updatedIds.has(String(message._id))
                 ? { ...message, read: true }
                 : message
             ),

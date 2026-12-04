@@ -12,7 +12,12 @@ export const useReceiveMessages = (conversationId, contactId) => {
 
     function handleNewMessage(newMessage) {
       queryClient.setQueryData(queryKeys.messages(contactId), (oldData) => {
-        if (!oldData) return oldData;
+        if (!oldData?.data?.data) return oldData;
+
+        const alreadyExists = oldData.data.data.some(
+          (msg) => String(msg._id) === String(newMessage._id)
+        );
+        if (alreadyExists) return oldData;
 
         return {
           ...oldData,
@@ -24,18 +29,36 @@ export const useReceiveMessages = (conversationId, contactId) => {
       });
     }
 
-    function handleMessagesRead() {
+    function handleMessagesRead(payload) {
+      if (!payload?.readerId || String(payload.readerId) === String(userId)) {
+        return;
+      }
+
+      const hasMessageIds = Array.isArray(payload.messageIds);
+      if (hasMessageIds && payload.messageIds.length === 0) {
+        return;
+      }
+
+      const readIdSet = hasMessageIds
+        ? new Set(payload.messageIds.map(String))
+        : null;
+
       queryClient.setQueryData(queryKeys.messages(contactId), (oldData) => {
-        if (!oldData) return oldData;
+        if (!oldData?.data?.data) return oldData;
         return {
           ...oldData,
           data: {
             ...oldData.data,
-            data: oldData.data.data.map((message) =>
-              String(message.sender?._id || message.sender) !== String(userId)
+            data: oldData.data.data.map((message) => {
+              const isOwnMessage =
+                String(message.sender?._id || message.sender) === String(userId);
+              const isTargeted =
+                !readIdSet || readIdSet.has(String(message._id));
+
+              return isOwnMessage && isTargeted
                 ? { ...message, read: true }
-                : message
-            ),
+                : message;
+            }),
           },
         };
       });
@@ -48,5 +71,5 @@ export const useReceiveMessages = (conversationId, contactId) => {
       socket.off("new-message", handleNewMessage);
       socket.off("messages-read", handleMessagesRead);
     };
-  }, [conversationId, contactId, queryClient]);
+  }, [conversationId, contactId, queryClient, userId]);
 };
