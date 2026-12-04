@@ -1,20 +1,24 @@
-import React, { useState } from "react";
 import AddForm from "./AddForm";
-import apiRequest from "../../services/api";
+import { useContacts } from "../hooks/useContact";
+import useAuth from "../../../Hooks/useAuth";
+import { useAuthStore } from "../../auth/services/authStore";
+import { useChatStore } from "../services/chatStore";
 
-const Sidebar = ({
-  email,
-  currentContact,
-  setCurrentContact,
-  setEmail,
-  setError,
-  error,
-  contacts,
-  getContacts,
-  user,
-  setUser,
-  setLogout,
-}) => {
+const Sidebar = ({ setLogout }) => {
+  const user = useAuthStore((state) => state.user);
+  const {
+    email,
+    setEmail,
+    queryError,
+    contacts,
+    handleRemoveContact,
+    isRemoving,
+    formError,
+    setError,
+  } = useContacts();
+
+  const currentContact = useChatStore((state) => state.currentContact);
+  const setCurrentContact = useChatStore((state) => state.setCurrentContact);
   function formatMessageTime(date) {
     if (!date) return "";
 
@@ -23,28 +27,6 @@ const Sidebar = ({
       minute: "2-digit",
     });
   }
-
-  async function handleRemoveContact(contactId) {
-    try {
-      setError("");
-
-      const response = await apiRequest(
-        "DELETE",
-        {},
-        `/api/contact/${contactId}`
-      );
-
-      if (!response.ok) {
-        return setError(response.data.message);
-      }
-      setCurrentContact(null);
-      await getContacts();
-    } catch (err) {
-      console.log(err.message);
-      setError("Could not remove contact");
-    }
-  }
-
   return (
     <aside className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-surface-container-low text-on-surface md:border-r md:border-outline-variant">
       {/* Header */}
@@ -130,7 +112,6 @@ const Sidebar = ({
               key={contact._id}
               onClick={() => {
                 setCurrentContact(contact);
-                navigate("/");
               }}
               className={`group flex min-w-0 cursor-pointer items-center gap-2 rounded-md border p-2 transition-colors duration-state-change ${
                 isActive
@@ -188,10 +169,21 @@ const Sidebar = ({
                   </p>
 
                   <button
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.stopPropagation();
-                      handleRemoveContact(contact.contactId);
+
+                      try {
+                        setError("");
+                        await handleRemoveContact(contact.contactId);
+
+                        if (currentContact?._id === contact._id) {
+                          setCurrentContact(null);
+                        }
+                      } catch (err) {
+                        setError(err.message || "Could not remove contact");
+                      }
                     }}
+                    disabled={isRemoving}
                     title="Remove contact"
                     aria-label={`Remove ${contact.username}`}
                     className="shrink-0 rounded-md p-1 text-outline opacity-100 transition-colors hover:bg-error-container hover:text-error sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
@@ -232,13 +224,7 @@ const Sidebar = ({
 
       {/* Add Contact */}
       <div className="shrink-0 border-t border-outline-variant p-3">
-        <AddForm
-          email={email}
-          error={error}
-          setError={setError}
-          setEmail={setEmail}
-          getContacts={getContacts}
-        />
+        <AddForm />
       </div>
     </aside>
   );

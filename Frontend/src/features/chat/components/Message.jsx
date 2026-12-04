@@ -1,4 +1,5 @@
 import React from "react";
+import { CheckCheck } from "lucide-react";
 
 const Message = ({ message, user }) => {
   const isOwnMessage =
@@ -21,16 +22,21 @@ const Message = ({ message, user }) => {
           {message.text}
         </p>
 
-        <p
-          className={`self-end font-mono text-[10px] tabular-nums ${
-            isOwnMessage ? "text-on-surface-variant" : "text-on-surface-variant"
-          }`}
-        >
-          {new Date(message.createdAt).toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
-        </p>
+        <div className="flex items-center justify-end gap-1">
+          <span className="font-mono text-[10px] tabular-nums text-on-surface-variant">
+            {new Date(message.createdAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </span>
+
+          {isOwnMessage && (
+            <CheckCheck
+              size={14}
+              className={message.read ? "text-blue-500" : "text-gray-500"}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

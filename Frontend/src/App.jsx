@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import RegisterForm from "./components/auth/RegisterForm";
-import Home from "./components/Home/Home";
-import Login from "./components/auth/Login";
+import RegisterForm from "./features/auth/components/RegisterForm";
+import Home from "./features/chat/components/Home";
+import Login from "./features/auth/components/Login";
 import useAuth from "./Hooks/useAuth";
 import Loading from "./components/Loading";
 
@@ -14,7 +14,7 @@ function ProtectedRoute({ user, children }) {
 }
 
 function App() {
-  const { user, setUser, loading } = useAuth();
+  const { user, loading } = useAuth();
 
   if (loading) {
     return <Loading />;
@@ -26,7 +26,7 @@ function App() {
         path="/login"
         element={
           <PublicRoute user={user}>
-            <Login setUser={setUser} />
+            <Login />
           </PublicRoute>
         }
       />
@@ -35,7 +35,7 @@ function App() {
         path="/register"
         element={
           <PublicRoute user={user}>
-            <RegisterForm setUser={setUser} />
+            <RegisterForm />
           </PublicRoute>
         }
       />
@@ -44,7 +44,7 @@ function App() {
         path="/"
         element={
           <ProtectedRoute user={user}>
-            <Home setUser={setUser} user={user} />
+            <Home user={user} />
           </ProtectedRoute>
         }
       />

@@ -1,39 +1,20 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import apiRequest from "../../services/api";
+import { useLogout } from "../hooks/useLogout";
 
-function Logout({ setUser, setError, setLogout }) {
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+function Logout({ setLogout }) {
+  const { isPending, error, handleLogout } = useLogout();
 
   async function logoutHandler() {
     try {
-      setLoading(true);
-      setError("");
-
-      const response = await apiRequest("POST", {}, "/api/auth/logout");
-
-      if (!response.ok || !response.data?.success) {
-        return setError(
-          response.data?.message || response.message || "Could not logout"
-        );
-      }
-
-      setUser(null);
+      await handleLogout();
       setLogout(false);
-      navigate("/login", { replace: true });
     } catch (err) {
       console.log(err.message);
-      setError("Something went wrong. Cannot logout.");
-    } finally {
-      setLoading(false);
     }
   }
-
   return (
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#1c1c18]/25 p-4 backdrop-blur-[3px]"
-      onClick={() => !loading && setLogout(false)}
+      onClick={() => !isPending && setLogout(false)}
     >
       <div
         role="dialog"
@@ -56,11 +37,15 @@ function Logout({ setUser, setError, setLogout }) {
         <p className="mt-2 font-body text-body-sm text-on-surface-variant">
           Are you sure you want to log out of your TALK account?
         </p>
-
+        {error && (
+          <p className="mt-3 font-body text-body-sm text-error">
+            {error.message}
+          </p>
+        )}
         <div className="mt-6 flex justify-end gap-2">
           <button
             type="button"
-            disabled={loading}
+            disabled={isPending}
             onClick={() => setLogout(false)}
             className="rounded-full px-4 py-2 font-label text-label-md text-on-surface-variant hover:bg-surface-container disabled:opacity-50"
           >
@@ -69,11 +54,11 @@ function Logout({ setUser, setError, setLogout }) {
 
           <button
             type="button"
-            disabled={loading}
+            disabled={isPending}
             onClick={logoutHandler}
             className="rounded-full bg-accent px-5 py-2 font-label text-label-md text-white hover:bg-accent-text disabled:opacity-50"
           >
-            {loading ? "Signing out..." : "Logout"}
+            {isPending ? "Signing out..." : "Logout"}
           </button>
         </div>
       </div>

@@ -1,45 +1,18 @@
-import React, { useState } from "react";
+import React from "react";
+import { useLogin } from "../hooks/useLogin";
 import { useNavigate } from "react-router-dom";
-import apiRequest from "../../services/api";
 
-const Login = ({ setUser }) => {
+const Login = () => {
   const navigate = useNavigate();
-
-  // State
-  const [success, setSuccess] = useState("");
-  const [error, setError] = useState("");
-  const [inputs, setInputs] = useState({
-    email: "",
-    password: "",
-  });
-
-  // Handlers
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setSuccess("");
-    setError("");
-
-    try {
-      const result = await apiRequest("POST", inputs, "/api/auth/login");
-
-      if (!result.ok) {
-        setError(result.data.message || "Login Failed");
-        return;
-      }
-
-      setSuccess(result.data.message || "Login Successful");
-      setInputs({
-        email: "",
-        password: "",
-      });
-
-      navigate("/");
-      console.log(result);
-      setUser(result.data.user);
-    } catch (err) {
-      setError(err.message || "Login Failed");
-    }
-  }
+  const {
+    inputs,
+    setInputs,
+    error,
+    success,
+    handleSubmit,
+    navigte,
+    isPending,
+  } = useLogin();
 
   // UI
   return (
@@ -162,9 +135,10 @@ const Login = ({ setUser }) => {
 
             <button
               type="submit"
+              disabled={isPending}
               className="w-full h-10 rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-md transition-colors duration-state-change active:scale-[0.98]"
             >
-              Sign in
+              {isPending ? "Signing in..." : "Sign in"}
             </button>
           </form>
 

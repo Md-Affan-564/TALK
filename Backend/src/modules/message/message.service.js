@@ -3,6 +3,7 @@ const conversationModel = require("../../models/conversation.model");
 const {
   getConversation,
   getOrCreateConversation,
+  isParticipant,
 } = require("../conversation/conversation.service");
 
 async function saveMessage(conversation, sender, text) {
@@ -70,6 +71,50 @@ async function sendMessage(sender, receiver, text) {
     };
   }
 }
+
+async function markMessagesAsRead(userId, conversationId) {
+  try {
+    if (!(await isParticipant(conversationId, userId))) {
+      return {
+        statusCode: 403,
+        message: "unauthorized request",
+        success: false,
+      };
+    }
+    const markedMessages = await messageModel.updateMany(
+      {
+        conversation: conversationId,
+        sender: { $ne: userId },
+        read: false,
+      },
+      {
+        $set: {
+          read: true,
+        },
+      }
+    );
+    if (!markedMessages.acknowledged) {
+      return {
+        success: false,
+        statusCode: 500,
+        message: "could'nt update the messages",
+      };
+    }
+    return {
+      success: true,
+      statusCode: 200,
+      data: markedMessages,
+    };
+  } catch (error) {
+    console.log(error.message);
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+
 async function fetchMessage(sender, receiver) {
   try {
     const conversation = await getConversation(sender, receiver);
@@ -88,4 +133,10 @@ async function fetchMessage(sender, receiver) {
   }
 }
 
-module.exports = { saveMessage, getMessages, sendMessage, fetchMessage };
+module.exports = {
+  saveMessage,
+  getMessages,
+  sendMessage,
+  markMessagesAsRead,
+  fetchMessage,
+};

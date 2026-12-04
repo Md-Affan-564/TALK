@@ -1,4 +1,9 @@
-const { getMessages, sendMessage, fetchMessage } = require("./message.service");
+const {
+  getMessages,
+  sendMessage,
+  fetchMessage,
+  markMessagesAsRead,
+} = require("./message.service");
 const { isParticipant } = require("../conversation/conversation.service");
 
 const sendMessageController = async (req, res) => {
@@ -13,6 +18,32 @@ const sendMessageController = async (req, res) => {
     return res.status(result.statusCode).json(result);
   } catch (err) {
     console.log(err.message);
+    return res.status(500).json({
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    });
+  }
+};
+const markMessageAsReadController = async (req, res) => {
+  try {
+    const conversationId = req.params.conversationId;
+
+    const result = await markMessagesAsRead(req.user._id, conversationId);
+
+    if (!result.success) {
+      return res.status(result.statusCode).json(result);
+    }
+
+    const io = req.app.get("io");
+
+    io.to(String(conversationId)).emit("messages-read", {
+      readerId: String(req.user._id),
+    });
+    return res.status(result.statusCode).json(result);
+  } catch (err) {
+    console.log(err.message);
+
     return res.status(500).json({
       success: false,
       statusCode: 500,
@@ -65,4 +96,5 @@ module.exports = {
   fetchMessageController,
   sendMessageController,
   getMessageController,
+  markMessageAsReadController,
 };

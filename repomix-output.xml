@@ -1,0 +1,4689 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+Backend/
+  src/
+    config/
+      cloudinary.js
+      database.js
+    middleware/
+      auth.middleware.js
+      upload.middleware.js
+    models/
+      contact.model.js
+      conversation.model.js
+      message.model.js
+      user.model.js
+    modules/
+      auth/
+        auth.controller.js
+        auth.routes.js
+        auth.service.js
+      contact/
+        contact.controller.js
+        contact.routes.js
+        contact.service.js
+      conversation/
+        conversation.controller.js
+        conversation.routes.js
+        conversation.service.js
+      message/
+        message.controller.js
+        message.routes.js
+        message.service.js
+    app.js
+    server.js
+  .gitignore
+  package.json
+  stitch_neonpulse_ai_chat.zip
+  talk_loading.html
+  talk_login.html
+Frontend/
+  public/
+    images/
+      talk_empty_chat_state.html
+      talk_final_profile.html
+      talk_main_chat.html
+      talk-illustration.png
+  src/
+    assets/
+      hero.png
+      react.svg
+      vite.svg
+    components/
+      auth/
+        Login.jsx
+        Logout.jsx
+        RegisterForm.jsx
+      Home/
+        AddForm.jsx
+        ChatWindow.jsx
+        Home.jsx
+        Message.jsx
+        Sidebar.jsx
+      user/
+        Profile.jsx
+      Loading.jsx
+    Hooks/
+      useAuth.js
+    pages/
+      auth/
+        Register.jsx
+    services/
+      api.js
+      socket.js
+    App.jsx
+    index.css
+    main.jsx
+  .gitignore
+  eslint.config.js
+  index.html
+  package.json
+  README.md
+  vite.config.js
+.gitignore
+README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="Backend/src/config/cloudinary.js">
+const cloudinary = require("cloudinary").v2;
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+const uploadImage = (buffer) => {
+  return new Promise((resolve, reject) => {
+    try {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: "talk-profiles" },
+        (error, result) => {
+          if (error) return reject(error);
+          resolve(result);
+        }
+      );
+
+      stream.end(buffer);
+    } catch (err) {
+      reject(err.message);
+    }
+  });
+};
+
+module.exports = { cloudinary, uploadImage };
+</file>
+
+<file path="Backend/src/config/database.js">
+const mongoose = require('mongoose')
+
+const connectDB = async () => {
+    try{
+        await mongoose.connect(process.env.MONGO_URI)
+        console.log("DATABASE CONNECTED SUCCESSFULLY")
+    }catch(err){
+        console.log("SOMETHING WENT WRONG",err.message)
+        process.exit(1)
+    }
+
+}
+module.exports = connectDB
+</file>
+
+<file path="Backend/src/models/contact.model.js">
+const mongoose = require("mongoose");
+
+const contactSchema = mongoose.Schema({
+  owner: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "userModel",
+    required: true,
+  },
+  receiver: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "userModel",
+    required: true,
+  },
+});
+contactSchema.index({ owner: 1, receiver: 1 }, { unique: true });
+module.exports = mongoose.model("contactModel", contactSchema);
+</file>
+
+<file path="Backend/src/models/message.model.js">
+const mongoose = require("mongoose");
+
+const messageSchema = mongoose.Schema(
+  {
+    conversation: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "conversationModel",
+      required: true,
+    },
+    sender: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "userModel",
+      required: true,
+    },
+    text: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model("messageModel", messageSchema);
+</file>
+
+<file path="Backend/src/models/user.model.js">
+const mongoose = require('mongoose')
+
+const userSchema = new mongoose.Schema({
+    username:{
+        type: String,
+        required: true,
+        trim: true
+    },
+    email:{
+        type: String,
+        required: true,
+        unique: true,
+        trim: true,
+        lowercase:true
+    },
+    password:{
+        type: String,
+        required: true
+
+    },
+    profilePic:{
+        type: String,
+        required: false
+
+    },
+    },{
+    timestamps: true
+})
+
+module.exports = mongoose.model("userModel",userSchema)
+</file>
+
+<file path="Backend/src/modules/auth/auth.service.js">
+
+</file>
+
+<file path="Backend/src/modules/conversation/conversation.controller.js">
+const { getOrCreateConversation } = require("./conversation.service");
+
+const getOrCreateConversationController = async (req, res) => {
+  try {
+    const conversation = await getOrCreateConversation(
+      req.user._id,
+      req.params.receiverId
+    );
+
+    return res.status(conversation.statusCode).json(conversation);
+  } catch (err) {
+    console.log(err.message);
+    return res.status(500).json({
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    });
+  }
+};
+
+module.exports = { getOrCreateConversationController };
+</file>
+
+<file path="Backend/src/modules/conversation/conversation.routes.js">
+const express = require("express");
+const protectRoute = require("../../middleware/auth.middleware");
+const {
+  getOrCreateConversationController,
+} = require("./conversation.controller");
+const router = express.Router();
+
+router.get("/", protectRoute, getOrCreateConversationController);
+
+module.exports = router;
+</file>
+
+<file path="Backend/src/modules/message/message.controller.js">
+const { getMessages, sendMessage, fetchMessage } = require("./message.service");
+const { isParticipant } = require("../conversation/conversation.service");
+
+const sendMessageController = async (req, res) => {
+  try {
+    const senderId = req.user._id;
+    const { text, receiverId } = req.body;
+    const result = await sendMessage(senderId, receiverId, text);
+    if (result.success) {
+      const io = req.app.get("io");
+      io.to(String(result.data.conversation)).emit("new-message", result.data);
+    }
+    return res.status(result.statusCode).json(result);
+  } catch (err) {
+    console.log(err.message);
+    return res.status(500).json({
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    });
+  }
+};
+const fetchMessageController = async (req, res) => {
+  try {
+    const senderId = req.user._id;
+    const receiverId = req.query.receiverId;
+
+    const result = await fetchMessage(senderId, receiverId);
+
+    return res.status(result.statusCode).json(result);
+  } catch (err) {
+    console.log(err.message);
+    return res.status(500).json({
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    });
+  }
+};
+
+const getMessageController = async (req, res) => {
+  try {
+    const conversationId = req.params.conversationId;
+    if (!(await isParticipant(conversationId, req.user._id))) {
+      return res.status(403).json({
+        success: false,
+        statusCode: 403,
+        message: "Conversation not found or access denied",
+      });
+    }
+    const result = await getMessages(conversationId);
+
+    return res.status(result.statusCode).json(result);
+  } catch (err) {
+    console.log(err.message);
+    return res.status(500).json({
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    });
+  }
+};
+
+module.exports = {
+  fetchMessageController,
+  sendMessageController,
+  getMessageController,
+};
+</file>
+
+<file path="Backend/src/modules/message/message.routes.js">
+const express = require("express");
+const protectRoute = require("../../middleware/auth.middleware");
+const {
+  getMessageController,
+  sendMessageController,
+  fetchMessageController,
+} = require("./message.controller");
+const router = express.Router();
+
+router.get("/", protectRoute, fetchMessageController);
+router.get("/now/:conversationId", protectRoute, getMessageController);
+router.post("/", protectRoute, sendMessageController);
+
+module.exports = router;
+</file>
+
+<file path="Backend/talk_loading.html">
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Loading</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar Skeleton -->
+    <aside class="w-80 shrink-0 min-h-[1024px] bg-surface-container-low border-r border-outline-variant hidden md:flex flex-col justify-between p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tracking-tight">TALK</span>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-surface-container-high animate-pulse"></div>
+        </div>
+
+        <!-- Search Input Skeleton -->
+        <div class="w-full h-10 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center px-gutter-md gap-gutter-sm">
+          <div class="w-4 h-4 rounded-full bg-surface-container-high animate-pulse"></div>
+          <div class="w-36 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+        </div>
+
+        <!-- Conversation List Skeletons -->
+        <div class="flex flex-col gap-gutter-xs" aria-hidden="true">
+          <div class="px-gutter-sm pb-1">
+            <div class="w-24 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-surface-container">
+            <div class="w-11 h-11 rounded-full bg-sage-bubble shrink-0 animate-pulse"></div>
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="w-28 h-3.5 rounded-full bg-surface-container-highest animate-pulse"></div>
+                <div class="w-10 h-3 rounded-full bg-surface-container-highest animate-pulse"></div>
+              </div>
+              <div class="w-40 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md">
+            <div class="w-11 h-11 rounded-full bg-peach-bubble shrink-0 animate-pulse"></div>
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="w-32 h-3.5 rounded-full bg-surface-container-high animate-pulse"></div>
+                <div class="w-10 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+              </div>
+              <div class="w-36 h-3 rounded-full bg-surface-container animate-pulse"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md">
+            <div class="w-11 h-11 rounded-full bg-surface-container-high shrink-0 animate-pulse"></div>
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="w-24 h-3.5 rounded-full bg-surface-container-high animate-pulse"></div>
+                <div class="w-12 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+              </div>
+              <div class="w-44 h-3 rounded-full bg-surface-container animate-pulse"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md">
+            <div class="w-11 h-11 rounded-full bg-surface-container-high shrink-0 animate-pulse"></div>
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="w-28 h-3.5 rounded-full bg-surface-container-high animate-pulse"></div>
+                <div class="w-8 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+              </div>
+              <div class="w-32 h-3 rounded-full bg-surface-container animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Footer Skeleton -->
+      <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-full bg-surface-container-high animate-pulse"></div>
+          <div class="w-24 h-3.5 rounded-full bg-surface-container-high animate-pulse"></div>
+        </div>
+        <div class="w-5 h-5 rounded-full bg-surface-container-high animate-pulse"></div>
+      </div>
+    </aside>
+
+    <!-- Main Loading State -->
+    <main class="flex-1 min-h-[1024px] flex items-center justify-center p-gutter-xl bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="max-w-md w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-xl flex flex-col items-center text-center gap-gutter-lg shadow-sm">
+
+        <!-- Tactile Editorial Spinner -->
+        <div class="relative w-20 h-20 flex items-center justify-center">
+          <svg class="w-20 h-20 animate-spin" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="34" stroke="currentColor" class="text-surface-container-high" stroke-width="4" style="transform-box: fill-box; transform-origin: center;"></circle>
+            <path d="M40 6 A34 34 0 0 1 74 40" stroke="currentColor" class="text-primary" stroke-width="4" stroke-linecap="round" style="transform-box: fill-box; transform-origin: center;"></path>
+            <path d="M74 40 A34 34 0 0 1 64 64" stroke="currentColor" class="text-accent" stroke-width="4" stroke-linecap="round" style="transform-box: fill-box; transform-origin: center;"></path>
+          </svg>
+          <div class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center absolute">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+          </div>
+        </div>
+
+        <!-- Status Copy -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">
+            Gathering your conversations
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Syncing recent messages, shared studio files, and unread threads.
+          </p>
+        </div>
+
+        <!-- Progress Track -->
+        <div class="w-full flex flex-col gap-gutter-sm">
+          <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Loading conversations">
+            <div class="w-2/3 h-2 rounded-full bg-primary"></div>
+          </div>
+          <div class="flex items-center justify-between text-outline">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">Connecting to TALK</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent-text tabular-nums">68%</span>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+
+
+</body></html>
+</file>
+
+<file path="Backend/talk_login.html">
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Login</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-2 bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Editorial Showcase -->
+    <div class="hidden lg:flex flex-col justify-between p-gutter-xl bg-sage-bubble border-r border-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">TALK</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-lg max-w-md">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB7UgBzOTI_wu1pcSFZU01PAl2ZfJHrDIlSdusuUqscPWtbgZLs_kH2fnnxxkieJDW5SeJibZiZwa8byBOMtGD3dd3rX56ilbXKSz9Wg3-QinIe7fFdv3M35SGpBWIWtjoO1qdtG_ey3ELuJXM0oAWJlwAGwCi94g128c_mFHEM9UA-QI9GB2NF3XzRNmMlyHZPBRdCE_Ap3ImFSEF6S5tXX6MMupql_a-B5QzUBNBGW4hX6uqQXdjR5iQ" alt="TALK editorial artwork" class="w-full h-72 object-cover rounded-xl border border-outline-variant">
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface text-balance">
+          Conversations with warmth and room to breathe.
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+          Real-time messaging crafted without the noise—built for studios, close teams, and thoughtful daily check-ins.
+        </p>
+      </div>
+
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant">End-to-end encrypted · Studio Edition</span>
+    </div>
+
+    <!-- Right Sign-In Form -->
+    <main class="flex items-center justify-center p-gutter-xl">
+      <div class="w-full max-w-md bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-accent-text">Welcome back</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Sign in to TALK</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Enter your email and password to rejoin your conversations.
+          </p>
+        </div>
+
+        <form class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email address</span>
+            <input type="email" placeholder="julian@studio.co" class="w-full rounded bg-surface-container-low text-on-surface placeholder:text-outline border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</span>
+              <a href="#forgot" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">Forgot password?</a>
+            </div>
+            <input type="password" placeholder="••••••••••••" class="w-full rounded bg-surface-container-low text-on-surface placeholder:text-outline border border-outline-variant px-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <button type="submit" class="w-full py-gutter-sm px-gutter-lg rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+        </form>
+
+        <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-center gap-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">New to TALK?</span>
+          <a href="#register" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Create an account</a>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>
+</file>
+
+<file path="Frontend/public/images/talk_empty_chat_state.html">
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Empty Chat State</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar -->
+    <aside class="w-80 shrink-0 min-h-[1024px] bg-surface-container-low border-r border-outline-variant hidden md:flex flex-col justify-between p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tracking-tight">TALK</span>
+          </div>
+          <button type="button" aria-label="New conversation" class="w-9 h-9 rounded-full bg-terracotta-soft text-on-surface hover:bg-accent hover:text-on-accent flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]">edit_square</span>
+          </button>
+        </div>
+
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-outline absolute left-3 pointer-events-none">search</span>
+          <input type="search" placeholder="Search people &amp; threads..." class="w-full rounded-full bg-surface-container-lowest text-on-surface placeholder:text-outline border border-outline-variant pl-9 pr-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </div>
+
+        <nav aria-label="Contacts" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline px-gutter-sm pb-1">Conversations</span>
+
+          <a href="#claire" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-11 h-11 rounded-full object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Claire Vance</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">10:42</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline truncate">Sent 2 studio swatches</span>
+            </div>
+          </a>
+
+          <a href="#nora" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAkejyJvxRQNFXjGHyI2QmnVbxHu3oUOMOan_x07Mzi0-S1iP50cbDSkkQ8EZ1bProFY_R5RcxQq1xbc_nFkkwfHXpjpvtsjygcpF9yhJ_KeEYItCKRZiQI_i4oRnCl0umk0Q2EPdQBD1hQ3pDVZVDYwBbOMKvsnWyAoo4ypiZMVVKC0vtiBVBhgHxIUdj0mbaGiYDwfQn7IiejChQCZ6Ku9gQ2ApsVchBvrk1qzJwpMvFrdw" alt="Nora Lindqvist" class="w-11 h-11 rounded-full object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Nora Lindqvist</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent-text tabular-nums">09:50</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Can we move Friday&#39;s review?</span>
+            </div>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Julian Mercer</span>
+        <span class="material-symbols-outlined text-[18px] text-outline">tune</span>
+      </div>
+    </aside>
+
+    <!-- Empty Conversation Canvas -->
+    <main class="flex-1 min-h-[1024px] flex items-center justify-center p-gutter-xl bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="max-w-md w-full flex flex-col items-center text-center gap-gutter-lg">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDQSSWpocciyluslOsX4OrnAtIZXuVTs5ChmM7aTOIxyPN1ZBdaTFG8sJ-E45Q5gbQxkiQAqwhwsiMAdVwtcCD7ebr61TY_J2XLI3OBZeiWfvwoyLyrJV-Do3nw9ZIFhZN1syzZ3JmsImnwbQrzS6f_EqAp40-0ISywr80YMbvvn98Qw5uxhmTegPy277BJ6UJ7ABSN318DQV3u4YO04w5tLiXT_1jhdbJDL-YZ9oe4OkRDv8J-x7dNCCQ" alt="Warm editorial illustration of overlapping conversation shapes" class="w-72 h-56 object-cover rounded-xl border border-outline-variant">
+
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+            Quiet room, ready for a good conversation.
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Select a contact from the left to pick up where you left off, or start a fresh thread with someone new.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-lg inline-flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]">edit_square</span>
+            <span data-design-text-token="label-lg">Start a new chat</span>
+          </button>
+          <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-peach-bubble text-on-peach-bubble hover:bg-terracotta-soft font-label text-label-lg inline-flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]">group_add</span>
+            <span data-design-text-token="label-lg">Create a group</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>
+</file>
+
+<file path="Frontend/public/images/talk_final_profile.html">
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Final Profile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-10 bg-surface-container-lowest border-b border-outline-variant px-gutter-md sm:px-gutter-xl py-gutter-md flex items-center justify-between">
+      <a href="#back" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        <span data-design-text-token="label-md">Back to chats</span>
+      </a>
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+        </div>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">TALK</span>
+      </div>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-outline">Profile</span>
+    </header>
+
+    <main class="flex-1 max-w-5xl mx-auto w-full px-gutter-md sm:px-gutter-xl py-gutter-lg sm:py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- 1. Profile Header -->
+      <section aria-label="Profile header" class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+        <div class="h-24 sm:h-28 bg-sage-bubble border-b border-outline-variant"></div>
+
+        <div class="px-gutter-lg sm:px-gutter-xl pb-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-end justify-between gap-gutter-md -mt-12 sm:-mt-14">
+            <div class="flex flex-wrap items-end gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBziEBSCNczoFnEEWtca2Oxi2InDhVZt4iRALznDVtsnGhIb6mTzO8_GB714d9uinUAIuVb97oDWAy6C5iXnFZdp05S7QySLx-El3gj0Ghb9uMt7I472fU1kiBB7ey7UDTIKHPab5gwzK-7BBRpsFeUxOJ4pNeEHIZ7bgpfJITJDdzrJKoBl_1abuqbtEwl4oR7-ibYY9RfCm0A-nTVuFNDmNpv1Ig69em0KDU1tzmtAAbVwQShcQ" alt="Julian Mercer" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-surface-container-lowest ring-1 ring-outline-variant shrink-0">
+              <div class="flex flex-wrap items-center gap-gutter-sm pb-1">
+                <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface">Julian Mercer</h1>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">@julianm</span>
+              </div>
+            </div>
+
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-md inline-flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change shadow-sm">
+              <span class="material-symbols-outlined text-[16px]">edit</span>
+              <span data-design-text-token="label-md">Edit Profile</span>
+            </button>
+          </div>
+
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty pt-gutter-xs">
+            Designing warm digital tools, print monographs, and quiet spaces for creative teams in Portland.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. Personal Details (Horizontal 3-Column Strip) -->
+      <section aria-labelledby="personal-details-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="personal-details-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Personal details</h2>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant shadow-sm">
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs text-outline">
+              <span class="material-symbols-outlined text-[16px]">mail</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Email address</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">julian@studio.co</span>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs text-outline">
+              <span class="material-symbols-outlined text-[16px]">badge</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Account ID</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface px-gutter-sm py-gutter-xs rounded bg-surface-container-low border border-outline-variant tabular-nums">TLK-8492-JM</span>
+              <button type="button" aria-label="Copy Account ID" class="w-8 h-8 rounded-full hover:bg-surface-container text-outline hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change shrink-0">
+                <span class="material-symbols-outlined text-[16px]">content_copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs text-outline">
+              <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Joined date</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">March 14, 2024</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Account Overview (Horizontal 3-Column Strip) -->
+      <section aria-labelledby="account-overview-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="account-overview-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Account overview</h2>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant shadow-sm">
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Account status</span>
+            <div>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-sage-bubble text-on-sage-bubble">
+                <span class="w-2 h-2 rounded-full bg-success"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Total contacts</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">42</span>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Total conversations</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-accent-text tabular-nums">18</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Account Actions (Horizontal 3-Column Row) -->
+      <section aria-labelledby="account-actions-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="account-actions-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Account actions</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <button type="button" class="h-full p-gutter-md rounded-xl bg-surface-container-lowest hover:bg-sage-bubble/40 border border-outline-variant flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change ease-state-change shadow-sm">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-sage-bubble text-on-sage-bubble flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">lock_reset</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Change password</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Update credentials</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-outline shrink-0">chevron_right</span>
+          </button>
+
+          <button type="button" class="h-full p-gutter-md rounded-xl bg-surface-container-lowest hover:bg-peach-bubble/50 border border-outline-variant flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change ease-state-change shadow-sm">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-peach-bubble text-on-peach-bubble flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">logout</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Log out</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sign out of device</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-outline shrink-0">chevron_right</span>
+          </button>
+
+          <button type="button" class="h-full p-gutter-md rounded-xl bg-terracotta-soft/70 hover:bg-error-container border border-error/20 flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change ease-state-change shadow-sm">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">delete_forever</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-error-container">Delete account</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-error-container">Remove profile</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-error-container shrink-0">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+
+</body></html>
+</file>
+
+<file path="Frontend/public/images/talk_main_chat.html">
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Main Chat</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar – Navigation -->
+    <aside class="w-80 shrink-0 min-h-[1024px] bg-surface-container-low border-r border-outline-variant hidden md:flex flex-col justify-between p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+
+        <!-- TALK Brand Identity -->
+        <div class="flex items-center justify-between px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tracking-tight">TALK</span>
+          </div>
+          <button type="button" aria-label="New conversation" class="w-9 h-9 rounded-full bg-terracotta-soft text-on-surface hover:bg-accent hover:text-on-accent flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[18px]">edit_square</span>
+          </button>
+        </div>
+
+        <!-- Minimal User Profile Card -->
+        <div class="p-gutter-sm rounded-md bg-surface-container-lowest border border-outline-variant flex items-center gap-gutter-sm">
+          <div class="relative shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC1g-3iN894U2YQiOLXuEE0WR3OLAB0OKins9FmWd-s3SUKd8X_78Gwhl2PufYk4hl1WxaHsTej7kBXmEAiCmiWi-XGc6Im55FFf9TtE6OwlY55cXW8Awdkd8os9H38v2bc2qn6HTFIjfqSrb3I3-E5jidAZ-xGFeR7D5SmAezFW3p5MBOrd-UiDe38qyUwp6L8XIImFILqngxxV4SAYwTcLhEaoTPlnWIw56ujAfeyg_fCeredqA" alt="Julian Mercer" class="w-10 h-10 rounded-full object-cover">
+            <span class="w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container-lowest absolute bottom-0 right-0"></span>
+          </div>
+          <div class="flex flex-col min-w-0 flex-1">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Julian Mercer</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Online · Studio</span>
+          </div>
+        </div>
+
+        <!-- Search Contacts -->
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-outline absolute left-3 pointer-events-none">search</span>
+          <input type="search" placeholder="Search people &amp; threads..." class="w-full rounded-full bg-surface-container-lowest text-on-surface placeholder:text-outline border border-outline-variant pl-9 pr-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change ease-state-change">
+        </div>
+
+        <!-- Organized Contact List -->
+        <nav aria-label="Contacts" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline px-gutter-sm pb-1">Conversations</span>
+
+          <!-- Active Contact: Claire Vance -->
+          <a href="#claire" aria-current="page" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-peach-bubble border border-accent/40 transition-colors duration-state-change ease-state-change">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-11 h-11 rounded-full object-cover">
+              <span class="w-2.5 h-2.5 rounded-full bg-success border-2 border-peach-bubble absolute bottom-0 right-0"></span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-peach-bubble truncate">Claire Vance</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">10:42</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Sent 2 studio swatches</span>
+            </div>
+          </a>
+
+          <!-- Unread Contact: Nora Lindqvist -->
+          <a href="#nora" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAkejyJvxRQNFXjGHyI2QmnVbxHu3oUOMOan_x07Mzi0-S1iP50cbDSkkQ8EZ1bProFY_R5RcxQq1xbc_nFkkwfHXpjpvtsjygcpF9yhJ_KeEYItCKRZiQI_i4oRnCl0umk0Q2EPdQBD1hQ3pDVZVDYwBbOMKvsnWyAoo4ypiZMVVKC0vtiBVBhgHxIUdj0mbaGiYDwfQn7IiejChQCZ6Ku9gQ2ApsVchBvrk1qzJwpMvFrdw" alt="Nora Lindqvist" class="w-11 h-11 rounded-full object-cover">
+              <span class="w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container-low absolute bottom-0 right-0"></span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Nora Lindqvist</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent-text tabular-nums">09:50</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Can we move Friday&#39;s review?</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums shrink-0">2</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Contact: Studio Botanicals -->
+          <a href="#botanicals" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="w-11 h-11 rounded-full bg-sage-bubble text-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm">SB</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Studio Botanicals</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">Yesterday</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline truncate">Ceramic planters arrived!</span>
+            </div>
+          </a>
+
+          <!-- Contact: Mateo Silva -->
+          <a href="#mateo" class="flex items-center gap-gutter-sm p-gutter-sm rounded-md hover:bg-surface-container transition-colors duration-state-change ease-state-change">
+            <div class="w-11 h-11 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm">MS</span>
+            </div>
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Mateo Silva</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">Tue</span>
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-outline truncate">See you at the gallery opening</span>
+            </div>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Minimal Bottom Settings & Profile Nav -->
+      <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+        <a href="#profile" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]">person</span>
+          <span data-design-text-token="label-md">Profile</span>
+        </a>
+        <a href="#settings" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          <span data-design-text-token="label-md">Preferences</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Center – Conversation Area -->
+    <div class="flex-1 min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+      <!-- Conversation Header -->
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="relative shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-10 h-10 rounded-full object-cover">
+            <span class="w-2.5 h-2.5 rounded-full bg-success border-2 border-surface absolute bottom-0 right-0"></span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface truncate">Claire Vance</h1>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Online · Last message 2m ago</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button type="button" aria-label="Voice call" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]">call</span>
+          </button>
+          <button type="button" aria-label="Video call" class="w-9 h-9 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]">videocam</span>
+          </button>
+          <button type="button" aria-label="Toggle contact info" class="w-9 h-9 rounded-full bg-sage-bubble text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[19px]">dock_to_left</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Message Stream -->
+      <main class="flex-1 px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md max-w-2xl mx-auto w-full">
+
+        <div class="flex justify-center py-gutter-xs">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline bg-surface-container-low border border-outline-variant rounded-full px-gutter-md py-1">Today</span>
+        </div>
+
+        <!-- Incoming Message (Soft Peach) -->
+        <article class="flex items-end gap-gutter-sm max-w-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-7 h-7 rounded-full object-cover shrink-0 mb-1">
+          <div class="bg-peach-bubble text-on-peach-bubble rounded-lg rounded-bl-sm px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+              Morning Julian! I pulled the warm ivory and terracotta paper samples for the print catalog.
+            </p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums self-end">10:34</span>
+          </div>
+        </article>
+
+        <!-- Outgoing Message (Muted Sage) -->
+        <article class="flex items-end justify-end gap-gutter-sm self-end max-w-md">
+          <div class="bg-sage-bubble text-on-sage-bubble rounded-lg rounded-br-sm px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">
+              Oh nice! How does the terracotta look next to the forest green ink?
+            </p>
+            <div class="flex items-center justify-end gap-1">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">10:36</span>
+              <span class="material-symbols-outlined text-[15px] text-primary">done_all</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Incoming Image + Caption Message (Soft Peach) -->
+        <article class="flex items-end gap-gutter-sm max-w-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-7 h-7 rounded-full object-cover shrink-0 mb-1">
+          <div class="bg-peach-bubble text-on-peach-bubble rounded-lg rounded-bl-sm p-gutter-sm flex flex-col gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb-2svTz9rbs7td1vHG0ANvBAzOiVBMsXGmPEv5dwTjM-TGWa-97zTAoqLjfSDE8qAnCnJ1CvyYpzN07J0NUBYMgKINkSeWEnBTytKjclacJaZQm_RTFJJElIVLYVtMvUeZxoRYffhS0f3_sxzA3fLiPE66izg28nMugR8W3IfHhe7WOpXuxeL04WVUBouitODA8Xk0qg9qgmwDqf54C7nJFy9D5FinxzMUugKLqilv_KXJEjpIguAzA" alt="Terracotta and sage paper swatches on oak desk" class="w-full h-44 object-cover rounded-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md px-gutter-xs text-pretty">
+              Here&#39;s a quick shot on my desk—the matte texture feels super warm in morning light.
+            </p>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums self-end px-gutter-xs">10:40</span>
+          </div>
+        </article>
+
+        <!-- Outgoing File Attachment Message (Muted Sage) -->
+        <article class="flex items-end justify-end gap-gutter-sm self-end max-w-md">
+          <div class="bg-sage-bubble text-on-sage-bubble rounded-lg rounded-br-sm p-gutter-sm flex flex-col gap-gutter-sm">
+            <div class="p-gutter-sm rounded-md bg-surface-container-lowest border border-outline-variant flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded bg-terracotta-soft text-accent-text flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">description</span>
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Autumn_Catalog_Layout.pdf</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">4.2 MB · PDF</span>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-primary shrink-0">download</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md px-gutter-xs text-pretty">
+              Love those swatches. Dropped the updated spread PDF here for our 2 PM review!
+            </p>
+            <div class="flex items-center justify-end gap-1 px-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">10:42</span>
+              <span class="material-symbols-outlined text-[15px] text-primary">done_all</span>
+            </div>
+          </div>
+        </article>
+
+      </main>
+
+      <!-- Bottom Message Input Area -->
+      <footer class="bg-surface border-t border-outline-variant px-gutter-lg py-gutter-md">
+        <div class="max-w-2xl mx-auto rounded-full bg-surface-container-lowest border border-outline-variant focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 px-gutter-md py-gutter-xs flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change">
+          <button type="button" aria-label="Add emoji" class="w-9 h-9 rounded-full text-on-surface-variant hover:text-accent-text hover:bg-terracotta-soft flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]">mood</span>
+          </button>
+          <button type="button" aria-label="Attach file" class="w-9 h-9 rounded-full text-on-surface-variant hover:text-primary hover:bg-sage-bubble flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]">attach_file</span>
+          </button>
+          <input type="text" placeholder="Write a message to Claire..." class="flex-1 bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-outline focus:ring-0 focus:outline-none">
+          <button type="button" aria-label="Send message" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Send</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Right Panel – Contact Information -->
+    <aside class="w-72 shrink-0 min-h-[1024px] bg-surface-container-lowest border-l border-outline-variant hidden lg:flex flex-col p-gutter-lg gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center justify-between">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-outline">Contact info</span>
+        <button type="button" aria-label="Collapse panel" class="w-8 h-8 rounded-full text-outline hover:text-on-surface hover:bg-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <div class="relative">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAz-56aEylfaWWhy9KagXkD1XML22wYMb7KGSkywGfygRbDEOZIf1QV52u7SsKV5vBVU55HU_a67MhMc9hx15BIclS7CLPaYwJyoIkKz-zDuYVnV-LwW6tBL6jaMxcZKaDrbP567fTp_WQqrFI1ajjTj0YniWyqhrX0PSWMyUDdMpRRYI9I7vF7cH2o5HPUBwVZhX54q-hQAFyCt7abGT32imBERHOMyLMKly4l0seWFJzvkRHqkg" alt="Claire Vance" class="w-20 h-20 rounded-full object-cover border-2 border-peach-bubble">
+          <span class="w-3.5 h-3.5 rounded-full bg-success border-2 border-surface-container-lowest absolute bottom-1 right-1"></span>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Claire Vance</h2>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-primary">Online · Print &amp; Editorial Lead</span>
+        </div>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty pt-gutter-xs">
+          Curating tactile paper palettes, risograph editions, and sunlit studio spaces in Portland.
+        </p>
+      </div>
+
+      <!-- Shared Media Grid -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Shared media</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent-text tabular-nums">14 items</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCb-2svTz9rbs7td1vHG0ANvBAzOiVBMsXGmPEv5dwTjM-TGWa-97zTAoqLjfSDE8qAnCnJ1CvyYpzN07J0NUBYMgKINkSeWEnBTytKjclacJaZQm_RTFJJElIVLYVtMvUeZxoRYffhS0f3_sxzA3fLiPE66izg28nMugR8W3IfHhe7WOpXuxeL04WVUBouitODA8Xk0qg9qgmwDqf54C7nJFy9D5FinxzMUugKLqilv_KXJEjpIguAzA" alt="Paper swatches" class="w-full h-24 object-cover rounded-md border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDCKCrMTOwtfbrtYltOkMUeXUzvkokR_CnFA4aPPamUYY35dCGFr0G3MS8Tb3gTYGiJbj1XsQ21lhJUZDlGHVksR38Cnr5wj4ATRpI8qMPu9u9jhpofR9KEtGvhtZ6cieP8kw4YdIeLGg_yI2z4bSjriGRYuAjSG8p4pC5X7ITGp-eu7lsQD0J3sfUjwL5x9wpz5HZ1nShu1NtTl4nl9ewDrxOHm2vuavlsRLTv15_S9UvvR-ryb_-K" alt="Studio desk" class="w-full h-24 object-cover rounded-md border border-outline-variant">
+        </div>
+      </div>
+
+      <!-- Shared Files -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Shared files</span>
+        <div class="p-gutter-sm rounded-md bg-surface-container-low border border-outline-variant flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-accent shrink-0">description</span>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Autumn_Catalog_Layout.pdf</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline tabular-nums">4.2 MB</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+
+</body></html>
+</file>
+
+<file path="Frontend/src/assets/react.svg">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--logos" width="35.93" height="32" preserveAspectRatio="xMidYMid meet" viewBox="0 0 256 228"><path fill="#00D8FF" d="M210.483 73.824a171.49 171.49 0 0 0-8.24-2.597c.465-1.9.893-3.777 1.273-5.621c6.238-30.281 2.16-54.676-11.769-62.708c-13.355-7.7-35.196.329-57.254 19.526a171.23 171.23 0 0 0-6.375 5.848a155.866 155.866 0 0 0-4.241-3.917C100.759 3.829 77.587-4.822 63.673 3.233C50.33 10.957 46.379 33.89 51.995 62.588a170.974 170.974 0 0 0 1.892 8.48c-3.28.932-6.445 1.924-9.474 2.98C17.309 83.498 0 98.307 0 113.668c0 15.865 18.582 31.778 46.812 41.427a145.52 145.52 0 0 0 6.921 2.165a167.467 167.467 0 0 0-2.01 9.138c-5.354 28.2-1.173 50.591 12.134 58.266c13.744 7.926 36.812-.22 59.273-19.855a145.567 145.567 0 0 0 5.342-4.923a168.064 168.064 0 0 0 6.92 6.314c21.758 18.722 43.246 26.282 56.54 18.586c13.731-7.949 18.194-32.003 12.4-61.268a145.016 145.016 0 0 0-1.535-6.842c1.62-.48 3.21-.974 4.76-1.488c29.348-9.723 48.443-25.443 48.443-41.52c0-15.417-17.868-30.326-45.517-39.844Zm-6.365 70.984c-1.4.463-2.836.91-4.3 1.345c-3.24-10.257-7.612-21.163-12.963-32.432c5.106-11 9.31-21.767 12.459-31.957c2.619.758 5.16 1.557 7.61 2.4c23.69 8.156 38.14 20.213 38.14 29.504c0 9.896-15.606 22.743-40.946 31.14Zm-10.514 20.834c2.562 12.94 2.927 24.64 1.23 33.787c-1.524 8.219-4.59 13.698-8.382 15.893c-8.067 4.67-25.32-1.4-43.927-17.412a156.726 156.726 0 0 1-6.437-5.87c7.214-7.889 14.423-17.06 21.459-27.246c12.376-1.098 24.068-2.894 34.671-5.345a134.17 134.17 0 0 1 1.386 6.193ZM87.276 214.515c-7.882 2.783-14.16 2.863-17.955.675c-8.075-4.657-11.432-22.636-6.853-46.752a156.923 156.923 0 0 1 1.869-8.499c10.486 2.32 22.093 3.988 34.498 4.994c7.084 9.967 14.501 19.128 21.976 27.15a134.668 134.668 0 0 1-4.877 4.492c-9.933 8.682-19.886 14.842-28.658 17.94ZM50.35 144.747c-12.483-4.267-22.792-9.812-29.858-15.863c-6.35-5.437-9.555-10.836-9.555-15.216c0-9.322 13.897-21.212 37.076-29.293c2.813-.98 5.757-1.905 8.812-2.773c3.204 10.42 7.406 21.315 12.477 32.332c-5.137 11.18-9.399 22.249-12.634 32.792a134.718 134.718 0 0 1-6.318-1.979Zm12.378-84.26c-4.811-24.587-1.616-43.134 6.425-47.789c8.564-4.958 27.502 2.111 47.463 19.835a144.318 144.318 0 0 1 3.841 3.545c-7.438 7.987-14.787 17.08-21.808 26.988c-12.04 1.116-23.565 2.908-34.161 5.309a160.342 160.342 0 0 1-1.76-7.887Zm110.427 27.268a347.8 347.8 0 0 0-7.785-12.803c8.168 1.033 15.994 2.404 23.343 4.08c-2.206 7.072-4.956 14.465-8.193 22.045a381.151 381.151 0 0 0-7.365-13.322Zm-45.032-43.861c5.044 5.465 10.096 11.566 15.065 18.186a322.04 322.04 0 0 0-30.257-.006c4.974-6.559 10.069-12.652 15.192-18.18ZM82.802 87.83a323.167 323.167 0 0 0-7.227 13.238c-3.184-7.553-5.909-14.98-8.134-22.152c7.304-1.634 15.093-2.97 23.209-3.984a321.524 321.524 0 0 0-7.848 12.897Zm8.081 65.352c-8.385-.936-16.291-2.203-23.593-3.793c2.26-7.3 5.045-14.885 8.298-22.6a321.187 321.187 0 0 0 7.257 13.246c2.594 4.48 5.28 8.868 8.038 13.147Zm37.542 31.03c-5.184-5.592-10.354-11.779-15.403-18.433c4.902.192 9.899.29 14.978.29c5.218 0 10.376-.117 15.453-.343c-4.985 6.774-10.018 12.97-15.028 18.486Zm52.198-57.817c3.422 7.8 6.306 15.345 8.596 22.52c-7.422 1.694-15.436 3.058-23.88 4.071a382.417 382.417 0 0 0 7.859-13.026a347.403 347.403 0 0 0 7.425-13.565Zm-16.898 8.101a358.557 358.557 0 0 1-12.281 19.815a329.4 329.4 0 0 1-23.444.823c-7.967 0-15.716-.248-23.178-.732a310.202 310.202 0 0 1-12.513-19.846h.001a307.41 307.41 0 0 1-10.923-20.627a310.278 310.278 0 0 1 10.89-20.637l-.001.001a307.318 307.318 0 0 1 12.413-19.761c7.613-.576 15.42-.876 23.31-.876H128c7.926 0 15.743.303 23.354.883a329.357 329.357 0 0 1 12.335 19.695a358.489 358.489 0 0 1 11.036 20.54a329.472 329.472 0 0 1-11 20.722Zm22.56-122.124c8.572 4.944 11.906 24.881 6.52 51.026c-.344 1.668-.73 3.367-1.15 5.09c-10.622-2.452-22.155-4.275-34.23-5.408c-7.034-10.017-14.323-19.124-21.64-27.008a160.789 160.789 0 0 1 5.888-5.4c18.9-16.447 36.564-22.941 44.612-18.3ZM128 90.808c12.625 0 22.86 10.235 22.86 22.86s-10.235 22.86-22.86 22.86s-22.86-10.235-22.86-22.86s10.235-22.86 22.86-22.86Z"></path></svg>
+</file>
+
+<file path="Frontend/src/assets/vite.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="47" fill="none" aria-labelledby="vite-logo-title" viewBox="0 0 77 47"><title id="vite-logo-title">Vite</title><style>.parenthesis{fill:#000}@media (prefers-color-scheme:dark){.parenthesis{fill:#fff}}</style><path fill="#9135ff" d="M40.151 45.71c-.663.844-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.493c-.92 0-1.457-1.04-.92-1.788l7.479-10.471c1.07-1.498 0-3.578-1.842-3.578H15.443c-.92 0-1.456-1.04-.92-1.788l9.696-13.576c.213-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.472c-1.07 1.497 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.087.89 1.83L40.153 45.712z"/><mask id="a" width="48" height="47" x="14" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M40.047 45.71c-.663.843-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.389c-.92 0-1.457-1.04-.92-1.788l7.479-10.472c1.07-1.497 0-3.578-1.842-3.578H15.34c-.92 0-1.456-1.04-.92-1.788l9.696-13.575c.213-.297.556-.474.92-.474H53.93c.92 0 1.456 1.04.92 1.788L47.37 13.03c-1.07 1.498 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.088.89 1.831L40.049 45.712z"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#eee6ff" rx="5.508" ry="14.704" transform="rotate(269.814 20.96 11.29)scale(-1 1)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#eee6ff" rx="10.399" ry="29.851" transform="rotate(89.814 -16.902 -8.275)scale(1 -1)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#8900ff" rx="5.508" ry="30.487" transform="rotate(89.814 -19.197 -7.127)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.928 4.177)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.738 5.52)scale(1 -1)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#eee6ff" rx="14.072" ry="22.078" transform="rotate(93.35 31.245 55.578)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx="14.592" cy="9.743" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(39.51 14.592 9.743)"/></g><g filter="url(#k)"><ellipse cx="61.728" cy="-5.321" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 61.728 -5.32)"/></g><g filter="url(#l)"><ellipse cx="55.618" cy="7.104" fill="#00c2ff" rx="5.971" ry="9.665" transform="rotate(37.892 55.618 7.104)"/></g><g filter="url(#m)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#n)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#o)"><ellipse cx="49.857" cy="30.678" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 49.857 30.678)"/></g><g filter="url(#p)"><ellipse cx="52.623" cy="33.171" fill="#00c2ff" rx="5.971" ry="15.297" transform="rotate(37.892 52.623 33.17)"/></g></g><path d="M6.919 0c-9.198 13.166-9.252 33.575 0 46.789h6.215c-9.25-13.214-9.196-33.623 0-46.789zm62.424 0h-6.215c9.198 13.166 9.252 33.575 0 46.789h6.215c9.25-13.214 9.196-33.623 0-46.789" class="parenthesis"/><defs><filter id="b" width="60.045" height="41.654" x="-5.564" y="16.92" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-40.407" y="-6.762" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-35.435" y="2.801" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-30.84" y="20.8" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-29.307" y="21.949" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="29.961" y="-17.13" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-13.43" y="-22.082" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="34.321" y="-37.644" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="38.847" y="-10.552" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="22.45" y="-1.645" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="32.919" y="11.36" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="Frontend/src/components/auth/Logout.jsx">
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import apiRequest from "../../services/api";
+
+function Logout({ setUser, setError, setLogout }) {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+
+  async function logoutHandler() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await apiRequest("POST", {}, "/api/auth/logout");
+
+      if (!response.ok || !response.data?.success) {
+        return setError(
+          response.data?.message || response.message || "Could not logout"
+        );
+      }
+
+      setUser(null);
+      setLogout(false);
+      navigate("/login", { replace: true });
+    } catch (err) {
+      console.log(err.message);
+      setError("Something went wrong. Cannot logout.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#1c1c18]/25 p-4 backdrop-blur-[3px]"
+      onClick={() => !loading && setLogout(false)}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="logout-title"
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-sm rounded-2xl border border-white/70 bg-[#fdf9f3]/85 p-6 shadow-[0_12px_45px_rgba(28,28,24,0.16)] backdrop-blur-xl"
+      >
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-terracotta-soft text-accent-text">
+          <span className="text-xl">↗</span>
+        </div>
+
+        <h2
+          id="logout-title"
+          className="font-headline text-headline-sm text-on-surface"
+        >
+          Sign out?
+        </h2>
+
+        <p className="mt-2 font-body text-body-sm text-on-surface-variant">
+          Are you sure you want to log out of your TALK account?
+        </p>
+
+        <div className="mt-6 flex justify-end gap-2">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => setLogout(false)}
+            className="rounded-full px-4 py-2 font-label text-label-md text-on-surface-variant hover:bg-surface-container disabled:opacity-50"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={logoutHandler}
+            className="rounded-full bg-accent px-5 py-2 font-label text-label-md text-white hover:bg-accent-text disabled:opacity-50"
+          >
+            {loading ? "Signing out..." : "Logout"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default Logout;
+</file>
+
+<file path="Frontend/src/components/user/Profile.jsx">
+import React from "react";
+
+function Profile({}) {
+  return <div></div>;
+}
+
+export default Profile;
+</file>
+
+<file path="Frontend/src/components/Loading.jsx">
+function Loading() {
+  return (
+    <div className="min-h-screen flex bg-background text-on-surface">
+      {/* Sidebar Skeleton */}
+      <aside className="hidden md:flex w-72 shrink-0 bg-sage-bubble border-r border-outline-variant flex-col justify-between p-4">
+        <div className="flex flex-col gap-5">
+          {/* Brand */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="w-4 h-4"
+                >
+                  <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z" />
+                </svg>
+              </div>
+              <span className="font-headline text-title-lg text-primary">
+                TALK
+              </span>
+            </div>
+
+            <div className="w-8 h-8 rounded-full bg-surface-container-high animate-pulse" />
+          </div>
+
+          {/* Search */}
+          <div className="h-10 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center px-3 gap-3">
+            <div className="w-4 h-4 rounded-full bg-surface-container-high animate-pulse" />
+            <div className="w-28 h-3 rounded-full bg-surface-container-high animate-pulse" />
+          </div>
+
+          {/* Contacts */}
+          <div className="flex flex-col gap-2" aria-hidden="true">
+            <div className="px-2 pb-1">
+              <div className="w-20 h-3 rounded-full bg-surface-container-high animate-pulse" />
+            </div>
+
+            {[
+              ["w-24", "w-32", "bg-sage-bubble"],
+              ["w-28", "w-28", "bg-peach-bubble"],
+              ["w-20", "w-36", "bg-surface-container-high"],
+              ["w-24", "w-28", "bg-surface-container-high"],
+            ].map((item, index) => (
+              <div
+                key={index}
+                className={`flex items-center gap-3 p-2 rounded-lg ${
+                  index === 0 ? "bg-surface-container" : ""
+                }`}
+              >
+                <div
+                  className={`w-10 h-10 shrink-0 rounded-full ${item[2]} animate-pulse`}
+                />
+
+                <div className="flex-1 min-w-0 flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className={`h-3 ${item[0]} rounded-full bg-surface-container-highest animate-pulse`}
+                    />
+                    <div className="w-8 h-2.5 rounded-full bg-surface-container-high animate-pulse" />
+                  </div>
+
+                  <div
+                    className={`h-2.5 ${item[1]} rounded-full bg-surface-container-high animate-pulse`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Profile Skeleton */}
+        <div className="pt-3 border-t border-outline-variant flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-surface-container-high animate-pulse" />
+            <div className="w-24 h-3 rounded-full bg-surface-container-high animate-pulse" />
+          </div>
+          <div className="w-5 h-5 rounded-full bg-surface-container-high animate-pulse" />
+        </div>
+      </aside>
+
+      {/* Main Loading */}
+      <main className="flex-1 min-w-0 min-h-screen flex items-center justify-center p-5 sm:p-8">
+        <div className="w-full max-w-sm flex flex-col items-center text-center gap-5">
+          {/* Spinner */}
+          <div className="relative w-14 h-14 flex items-center justify-center">
+            <svg
+              className="w-14 h-14 animate-spin"
+              viewBox="0 0 80 80"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="40"
+                cy="40"
+                r="34"
+                stroke="currentColor"
+                className="text-outline-variant"
+                strokeWidth="4"
+              />
+
+              <path
+                d="M40 6 A34 34 0 0 1 74 40"
+                stroke="currentColor"
+                className="text-primary"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+
+              <path
+                d="M74 40 A34 34 0 0 1 64 64"
+                stroke="currentColor"
+                className="text-accent"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <div className="absolute w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center">
+              <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+                <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Loading Text */}
+          <div className="flex flex-col gap-1">
+            <h1 className="font-headline text-headline-md text-on-surface">
+              Gathering your conversations
+            </h1>
+
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Syncing your messages and contacts.
+            </p>
+          </div>
+
+          {/* Progress */}
+          <div className="w-full flex flex-col gap-2">
+            <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden">
+              <div className="w-2/3 h-full rounded-full bg-primary animate-pulse" />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-mono-sm text-outline">
+                Connecting to TALK
+              </span>
+
+              <span className="font-mono text-mono-sm text-accent-text">
+                Please wait
+              </span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default Loading;
+</file>
+
+<file path="Frontend/src/Hooks/useAuth.js">
+import { useEffect, useState, useCallback } from "react";
+import apiRequest from "../services/api";
+function useAuth() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const authorize = useCallback(async () => {
+    setLoading(true);
+    try {
+      const result = await apiRequest("GET", null, "/api/auth/me");
+      if (result.ok) {
+        setUser(result.data.user);
+      }
+    } catch (error) {
+      console.log(error.message);
+    } finally {
+      setLoading(false);
+    }
+  });
+  useEffect(() => {
+    authorize();
+  }, []);
+  return {
+    user,
+    setUser,
+    loading,
+    authorize,
+  };
+}
+
+export default useAuth;
+</file>
+
+<file path="Frontend/src/pages/auth/Register.jsx">
+import React from 'react'
+
+function Register() {
+  return (
+    <div></div>
+  )
+}
+
+export default Register
+</file>
+
+<file path="Frontend/src/main.jsx">
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+import {BrowserRouter} from 'react-router-dom'
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <BrowserRouter>
+    <App />
+    </BrowserRouter>
+  </StrictMode>,
+)
+</file>
+
+<file path="Frontend/.gitignore">
+.env
+
+
+
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+</file>
+
+<file path="Frontend/eslint.config.js">
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{js,jsx}'],
+    extends: [
+      js.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+  },
+])
+</file>
+
+<file path="Frontend/index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="Frontend/README.md">
+# React + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+
+Note: This will impact Vite dev & build performances.
+You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+</file>
+
+<file path="Frontend/vite.config.js">
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    babel({ presets: [reactCompilerPreset()] })
+  ],
+})
+</file>
+
+<file path="README.md">
+# Talk
+
+Talk is a full-stack web application currently in development. The repository contains a React frontend and an Express/MongoDB backend, with initial registration and login flows. The home screen is currently a placeholder; chat or messaging features are not implemented yet.
+
+## Tech stack
+
+- **Frontend:** React, Vite, React Router, Tailwind CSS
+- **Backend:** Node.js, Express, Mongoose, MongoDB
+- **Authentication:** bcrypt password hashing and JWTs stored in an HTTP-only cookie
+
+## Project structure
+
+```text
+.
+├── Backend/
+│   ├── src/
+│   │   ├── config/        # MongoDB connection
+│   │   ├── middleware/    # Authentication middleware
+│   │   ├── modules/auth/  # User model and authentication routes
+│   │   ├── app.js
+│   │   └── server.js
+│   └── package.json
+└── Frontend/
+    ├── src/
+    │   ├── components/    # Home and authentication UI
+    │   ├── services/      # API client
+    │   └── App.jsx
+    └── package.json
+```
+
+## Prerequisites
+
+- Node.js and npm
+- A MongoDB database (local or hosted)
+
+## Local development
+
+1. Clone the repository and install backend dependencies:
+
+   ```bash
+   git clone https://github.com/Md-Affan-564/TALK.git
+   cd TALK/Backend
+   npm install
+   ```
+
+2. Create `Backend/.env` with your own development values:
+
+   ```dotenv
+   MONGO_URI=mongodb://127.0.0.1:27017/talk
+   JWT_SECRET=replace-this-with-a-long-random-secret
+   ```
+
+3. Start the backend in one terminal:
+
+   ```bash
+   npm run dev
+   ```
+
+   The backend listens on port `5000` by default.
+
+4. In a second terminal, install and start the frontend:
+
+   ```bash
+   cd TALK/Frontend
+   npm install
+   ```
+
+   Create `Frontend/.env` and set the API base URL:
+
+   ```dotenv
+   VITE_API_URL=http://localhost:5000
+   ```
+
+   Then run:
+
+   ```bash
+   npm run dev
+   ```
+
+   Vite serves the frontend at `http://localhost:5173` by default.
+
+## Authentication API
+
+The backend mounts authentication endpoints under `/api/auth`:
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Create an account with a username, email, and password |
+| `POST` | `/api/auth/login` | Sign in with an email and password |
+| `GET` | `/api/auth/me` | Return the current authenticated user |
+| `POST` | `/api/auth/logout` | Clear the authentication cookie |
+
+The frontend sends requests with credentials so the browser can include the authentication cookie.
+
+## Frontend scripts
+
+Run these from `Frontend/`:
+
+- `npm run dev` — start the Vite development server
+- `npm run build` — create a production build in `dist/`
+- `npm run preview` — preview the production build locally
+- `npm run lint` — run ESLint
+
+The backend currently provides `npm run dev` to start the server with nodemon.
+
+## Development and security notes
+
+- Keep real database connection strings and JWT secrets private. Use local `.env` files and never commit credentials.
+- The backend CORS configuration currently allows `http://localhost:5173`; update it for any other frontend origin.
+- This project is under active development and has not been documented or configured here for production deployment.
+</file>
+
+<file path="Backend/src/middleware/auth.middleware.js">
+const jwt = require("jsonwebtoken");
+const userModel = require("../models/user.model");
+
+async function protectRoute(req, res, next) {
+  try {
+    // FLAG 1: Check cookie
+    let token = req.cookies.token;
+
+    if (!token) {
+      return res.status(401).json({
+        flag: "AUTH_01_NO_COOKIE",
+        message: "Token cookie is missing",
+      });
+    }
+
+    // FLAG 2: Verify JWT
+    let info = jwt.verify(token, process.env.JWT_SECRET);
+
+    if (!info) {
+      return res.status(401).json({
+        flag: "AUTH_02_INVALID_PAYLOAD",
+        message: "JWT payload is missing",
+      });
+    }
+    console.log(info);
+    // FLAG 3: Find user in database
+    let user = await userModel.findById(info.user);
+
+    if (!user) {
+      return res.status(401).json({
+        flag: "AUTH_03_USER_NOT_FOUND",
+        message: "Token is valid but user does not exist",
+      });
+    }
+
+    // FLAG 4: Authentication successful
+    req.user = {
+      _id: info.user,
+      username: user.username,
+      email: user.email,
+    };
+
+    return next();
+  } catch (err) {
+    if (err.name === "JsonWebTokenError") {
+      return res.status(401).json({
+        flag: "AUTH_05_INVALID_TOKEN",
+        message: "JWT signature or format is invalid",
+      });
+    }
+
+    if (err.name === "TokenExpiredError") {
+      return res.status(401).json({
+        flag: "AUTH_06_TOKEN_EXPIRED",
+        message: "JWT has expired",
+      });
+    }
+
+    return res.status(500).json({
+      flag: "AUTH_07_SERVER_ERROR",
+      message: err.message,
+    });
+  }
+}
+
+module.exports = protectRoute;
+</file>
+
+<file path="Backend/src/middleware/upload.middleware.js">
+const multer = require("multer");
+const storage = multer.memoryStorage();
+
+const fileFilter = (req, file, cb) => {
+  if (file.mimetype.startsWith("image/")) {
+    cb(null, true);
+  } else {
+    cb(new Error("can only upload images"), false);
+  }
+};
+
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+});
+
+module.exports = upload;
+</file>
+
+<file path="Backend/src/models/conversation.model.js">
+const mongoose = require("mongoose");
+
+const conversationSchema = mongoose.Schema(
+  {
+    participants: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "userModel",
+      },
+    ],
+    deletedBy: {
+      type: [
+        {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "userModel",
+        },
+      ],
+      default: [],
+    },
+    lastMessage: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "messageModel",
+      default: null,
+    },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model("conversationModel", conversationSchema);
+</file>
+
+<file path="Backend/src/modules/auth/auth.routes.js">
+const express = require("express");
+const router = express.Router();
+const { register, login, logout, getMe } = require("./auth.controller");
+const protectRoute = require("../../middleware/auth.middleware");
+const upload = require("../../middleware/upload.middleware");
+
+router.post("/register", upload.single("profilePic"), register);
+router.post("/login", login);
+router.get("/me", protectRoute, getMe);
+router.post("/logout", logout);
+module.exports = router;
+</file>
+
+<file path="Backend/src/modules/contact/contact.routes.js">
+const express = require("express");
+const router = express.Router();
+const protectRoute = require("../../middleware/auth.middleware");
+const {
+  addContactController,
+  getContactsController,
+  removeContactController,
+} = require("./contact.controller");
+
+router.post("/", protectRoute, addContactController);
+router.get("/", protectRoute, getContactsController);
+router.delete("/:contactId", protectRoute, removeContactController);
+module.exports = router;
+</file>
+
+<file path="Backend/src/modules/conversation/conversation.service.js">
+const conversationModel = require("../../models/conversation.model");
+
+async function getConversation(senderId, receiverId) {
+  try {
+    const conversation = await conversationModel
+      .findOne({
+        $and: [
+          { participants: senderId },
+          { participants: receiverId },
+          { deletedBy: { $ne: senderId } },
+        ],
+      })
+      .populate("lastMessage");
+    if (!conversation) {
+      return {
+        success: false,
+        statusCode: 404,
+        message: "conversation not found",
+      };
+    }
+    console.log(conversation);
+    return {
+      success: true,
+      statusCode: 200,
+      data: conversation,
+    };
+  } catch (err) {
+    console.log(err.message);
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+
+async function createConversation(senderId, receiverId) {
+  try {
+    const conversation = await conversationModel.create({
+      participants: [senderId, receiverId],
+    });
+    return {
+      success: true,
+      statusCode: 201,
+      data: conversation,
+    };
+  } catch (err) {
+    console.log(err.message);
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+
+async function getOrCreateConversation(senderId, receiverId) {
+  try {
+    const result = await getConversation(senderId, receiverId);
+    if (result.statusCode === 404) {
+      const response = await createConversation(senderId, receiverId);
+      return response;
+    }
+    return result;
+  } catch (err) {
+    console.log(err.message);
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+async function isParticipant(conversationId, userId) {
+  const conversation = await conversationModel.findOne({
+    _id: conversationId,
+    participants: userId,
+  });
+
+  return conversation;
+}
+
+module.exports = {
+  isParticipant,
+  getConversation,
+  createConversation,
+  getOrCreateConversation,
+};
+</file>
+
+<file path="Backend/src/modules/message/message.service.js">
+const messageModel = require("../../models/message.model");
+const conversationModel = require("../../models/conversation.model");
+const {
+  getConversation,
+  getOrCreateConversation,
+} = require("../conversation/conversation.service");
+
+async function saveMessage(conversation, sender, text) {
+  try {
+    const message = await messageModel.create({
+      conversation,
+      sender,
+      text,
+    });
+    return {
+      success: true,
+      statusCode: 201,
+      data: message,
+    };
+  } catch (err) {
+    console.log(err.message);
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+
+async function getMessages(conversation) {
+  try {
+    const messages = await messageModel
+      .find({ conversation })
+      .sort({ createdAt: 1 });
+    return {
+      success: true,
+      statusCode: 200,
+      data: messages,
+    };
+  } catch (err) {
+    console.log(err.message);
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+async function sendMessage(sender, receiver, text) {
+  try {
+    const conversation = await getOrCreateConversation(sender, receiver);
+    if (!conversation.success) {
+      return conversation;
+    }
+    const result = await saveMessage(conversation.data._id, sender, text);
+    if (!result.success) {
+      return result;
+    }
+    const updateLastMsg = await conversationModel.updateOne(
+      { _id: conversation.data._id },
+      { lastMessage: result.data._id }
+    );
+    return result;
+  } catch (err) {
+    console.log(err.message);
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+async function fetchMessage(sender, receiver) {
+  try {
+    const conversation = await getConversation(sender, receiver);
+    if (!conversation.success) {
+      return conversation;
+    }
+    const result = await getMessages(conversation.data._id);
+    return { ...result, conversationId: conversation.data._id };
+  } catch (err) {
+    console.log(err.message);
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+
+module.exports = { saveMessage, getMessages, sendMessage, fetchMessage };
+</file>
+
+<file path="Backend/.gitignore">
+node_modules/
+.env
+.env.*
+!.env.example
+</file>
+
+<file path="Frontend/src/services/socket.js">
+import { io } from "socket.io-client";
+const BASE_URL = import.meta.env.VITE_API_URL;
+
+const socket = io(BASE_URL, {
+  withCredentials: true,
+});
+
+export default socket;
+</file>
+
+<file path=".gitignore">
+# Dependencies
+**/node_modules/
+
+# Environment variables
+**/.env
+**/.env.*
+!**/.env.example
+</file>
+
+<file path="Backend/src/modules/contact/contact.controller.js">
+const { addContact, getContacts, removeContact } = require("./contact.service");
+
+const addContactController = async (req, res) => {
+  try {
+    const email = req.body.email;
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        message: "email cannot be empty",
+        statusCode: 400,
+      });
+    }
+    const _id = req.user._id;
+    const result = await addContact(_id, email);
+    return res.status(result.statusCode).json(result);
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({
+      success: false,
+      message: "internal server error",
+      statusCode: 500,
+    });
+  }
+};
+const removeContactController = async (req, res) => {
+  try {
+    const { contactId } = req.params;
+
+    if (!contactId) {
+      return res.status(400).json({
+        success: false,
+        statusCode: 400,
+        message: "contact ID is required",
+      });
+    }
+
+    const result = await removeContact(req.user._id, contactId);
+
+    return res.status(result.statusCode).json(result);
+  } catch (error) {
+    console.log("removeContactController:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    });
+  }
+};
+const getContactsController = async (req, res) => {
+  try {
+    const _id = req.user._id;
+    const result = await getContacts(_id);
+    if (!result.success) {
+      return res.status(result.statusCode).json(result);
+    }
+    const finalResult = result.data.map((contact) => {
+      const user =
+        _id.toString() === contact.owner._id.toString()
+          ? contact.receiver
+          : contact.owner;
+      return {
+        contactId: contact._id,
+        ...user,
+        lastMessage: contact.lastMessage,
+      };
+    });
+    return res.status(result.statusCode).json({
+      statusCode: result.statusCode,
+      success: result.success,
+      data: finalResult,
+    });
+  } catch (error) {
+    console.log(error.message);
+    return res.status(500).json({
+      success: false,
+      message: "internal server error",
+      statusCode: 500,
+    });
+  }
+};
+
+module.exports = {
+  addContactController,
+  getContactsController,
+  removeContactController,
+};
+</file>
+
+<file path="Backend/src/server.js">
+require("dotenv").config();
+const http = require("http");
+const { Server } = require("socket.io");
+const app = require("./app");
+const connectDB = require("./config/database");
+const PORT = process.env.PORT || 3000;
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: ["http://localhost:5173", "https://talk-x-guftguu.vercel.app"],
+    credentials: true,
+  },
+});
+app.set("io", io);
+io.on("connection", (socket) => {
+  console.log("a user connected:", socket.id);
+  socket.on("join-conversation", (conversationId) => {
+    console.log("ROOM JOINED ", socket.id, conversationId);
+    socket.join(conversationId);
+  });
+  socket.on("leave-conversation", (conversationId) => {
+    socket.leave(conversationId);
+  });
+});
+async function startServer() {
+  await connectDB();
+  server.listen(PORT, () => {
+    console.log(`server running on port ${PORT}`);
+  });
+}
+startServer();
+</file>
+
+<file path="Frontend/src/components/Home/AddForm.jsx">
+import React, { useState } from "react";
+import apiRequest from "../../services/api";
+
+const AddForm = ({ email, setEmail, error, setError, getContacts }) => {
+  async function submitHandler(e) {
+    e.preventDefault();
+    try {
+      setError("");
+      const result = await apiRequest("POST", { email: email }, "/api/contact");
+      if (!result.ok) {
+        return setError(result.data.message);
+      }
+      await getContacts();
+      setEmail("");
+    } catch (err) {
+      console.log(err.message);
+      setError("something went wrong");
+    }
+  }
+
+  return (
+    <div className="w-full">
+      <form onSubmit={submitHandler} className="flex w-full items-center gap-2">
+        <input
+          className="min-w-0 flex-1 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-2.5 font-body text-body-sm text-on-surface outline-none transition-colors duration-state-change placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/15"
+          type="email"
+          placeholder="Add contact by email..."
+          aria-label="Contact email"
+          value={email}
+          required={true}
+          onChange={(e) => {
+            setEmail(e.target.value);
+          }}
+        />
+
+        <button
+          type="submit"
+          className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2.5 font-label text-label-md text-on-primary transition-colors duration-state-change hover:bg-secondary active:scale-95"
+        >
+          <span>Add</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </form>
+
+      {error && (
+        <p className="mt-2 px-2 font-body text-body-sm text-error">{error}</p>
+      )}
+    </div>
+  );
+};
+
+export default AddForm;
+</file>
+
+<file path="Frontend/src/components/Home/Message.jsx">
+import React from "react";
+
+const Message = ({ message, user }) => {
+  const isOwnMessage =
+    String(message.sender?._id || message.sender) === String(user._id);
+
+  return (
+    <div
+      className={`flex w-full ${
+        isOwnMessage ? "justify-end" : "justify-start"
+      }`}
+    >
+      <div
+        className={`flex w-fit max-w-[85%] flex-col gap-1 rounded-lg px-3 py-2 sm:max-w-[75%] ${
+          isOwnMessage
+            ? "rounded-br-sm bg-sage-bubble text-on-sage-bubble"
+            : "rounded-bl-sm bg-peach-bubble text-on-peach-bubble"
+        }`}
+      >
+        <p className="break-words whitespace-pre-wrap font-body text-body-md leading-relaxed">
+          {message.text}
+        </p>
+
+        <p
+          className={`self-end font-mono text-[10px] tabular-nums ${
+            isOwnMessage ? "text-on-surface-variant" : "text-on-surface-variant"
+          }`}
+        >
+          {new Date(message.createdAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default Message;
+</file>
+
+<file path="Frontend/src/services/api.js">
+const BASE_URL = import.meta.env.VITE_API_URL;
+async function fetchData(method, data, endpoint) {
+  try {
+    const res = await fetch(`${BASE_URL}${endpoint}`, {
+      method: method,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      ...(method !== "GET" && { body: JSON.stringify(data) }),
+    });
+    const response = await res.json();
+    return response;
+  } catch (err) {
+    console.log("internal server error");
+    return {
+      success: false,
+      statusCode: 500,
+      message: "network error",
+    };
+  }
+}
+
+async function apiRequest(method, data, endpoint) {
+  try {
+    const isFormData = data instanceof FormData;
+
+    const res = await fetch(`${BASE_URL}${endpoint}`, {
+      method: method,
+      credentials: "include",
+      ...(!isFormData && {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }),
+      ...(method !== "GET" && {
+        body: isFormData ? data : JSON.stringify(data),
+      }),
+    });
+
+    const decodedData = await res.json();
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        data: decodedData,
+      };
+    }
+
+    return { ok: true, data: decodedData };
+  } catch (err) {
+    console.log("internal server error");
+    return {
+      ok: false,
+      data: { message: "internal server error" },
+    };
+  }
+}
+
+export default apiRequest;
+</file>
+
+<file path="Frontend/package.json">
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "cloudinary": "^2.11.0",
+    "multer": "^2.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.5",
+    "socket.io-client": "^4.8.4",
+    "tailwindcss": "^4.3.4"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@eslint/js": "^10.0.1",
+    "@rolldown/plugin-babel": "^0.2.4",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "eslint": "^10.13.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "globals": "^17.13.0",
+    "vite": "^8.3.5"
+  }
+}
+</file>
+
+<file path="Backend/src/app.js">
+const express = require("express");
+const authRoutes = require("./modules/auth/auth.routes");
+const contactRoutes = require("./modules/contact/contact.routes");
+const messageRoutes = require("./modules/message/message.routes");
+const conversationRoutes = require("./modules/conversation/conversation.routes");
+const cookieparser = require("cookie-parser");
+const cors = require("cors");
+const app = express();
+
+app.use(express.json());
+app.use(
+  cors({
+    origin: ["http://localhost:5173", "https://talk-x-guftguu.vercel.app"],
+    credentials: true,
+  })
+);
+app.use(cookieparser());
+app.use(express.urlencoded({ extended: true }));
+app.use("/api/auth", authRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/message", messageRoutes);
+app.use("/api/conversation", conversationRoutes);
+module.exports = app;
+</file>
+
+<file path="Backend/package.json">
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon src/server",
+    "start": "node src/server.js"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.11.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.4",
+    "multer": "^2.5.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
+</file>
+
+<file path="Frontend/src/components/auth/Login.jsx">
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import apiRequest from "../../services/api";
+
+const Login = ({ setUser }) => {
+  const navigate = useNavigate();
+
+  // State
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
+  const [inputs, setInputs] = useState({
+    email: "",
+    password: "",
+  });
+
+  // Handlers
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setSuccess("");
+    setError("");
+
+    try {
+      const result = await apiRequest("POST", inputs, "/api/auth/login");
+
+      if (!result.ok) {
+        setError(result.data.message || "Login Failed");
+        return;
+      }
+
+      setSuccess(result.data.message || "Login Successful");
+      setInputs({
+        email: "",
+        password: "",
+      });
+
+      navigate("/");
+      console.log(result);
+      setUser(result.data.user);
+    } catch (err) {
+      setError(err.message || "Login Failed");
+    }
+  }
+
+  // UI
+  return (
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background text-on-surface">
+      {/* Editorial Panel */}
+      <aside className="hidden lg:flex min-h-screen flex-col justify-between p-8 xl:p-10 bg-sage-bubble border-r border-outline-variant">
+        <div className="w-full max-w-md mx-auto flex flex-col gap-5">
+          <img
+            src="/images/talk-illustration.png"
+            alt="TALK botanical illustration"
+            className="w-full aspect-[3/2] object-cover rounded-lg"
+          />
+
+          <div className="flex flex-col gap-2">
+            <h1 className="font-display text-headline-lg leading-tight text-on-surface">
+              Conversations with warmth and room to breathe.
+            </h1>
+
+            <p className="font-body text-body-md text-on-surface-variant max-w-md">
+              Real-time messaging crafted without the noise. A quieter space for
+              everyday conversations.
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full max-w-md mx-auto">
+          <span className="font-mono text-mono-sm text-on-surface-variant">
+            Made for meaningful conversations.
+          </span>
+        </div>
+      </aside>
+
+      {/* Login */}
+      <main className="min-h-screen flex items-center justify-center px-6 py-10 sm:px-10">
+        <div className="w-full max-w-[360px] mx-auto flex flex-col gap-5">
+          {/* Heading */}
+          <div className="flex flex-col gap-1">
+            <span className="font-label text-label-sm text-accent-text">
+              WELCOME BACK
+            </span>
+
+            <h2 className="font-headline text-headline-md text-on-surface">
+              Sign in to TALK
+            </h2>
+
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Pick up where your conversations left off.
+            </p>
+          </div>
+
+          {/* Error */}
+          {error && (
+            <p
+              role="alert"
+              className="bg-error-container text-on-error-container border border-error/20 px-3 py-2 rounded-md text-sm"
+            >
+              {error}
+            </p>
+          )}
+
+          {/* Success */}
+          {success && (
+            <p
+              role="status"
+              className="bg-secondary-container text-on-secondary-container border border-outline-variant px-3 py-2 rounded-md text-sm"
+            >
+              {success}
+            </p>
+          )}
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-label-md text-on-surface">
+                Email address
+              </span>
+
+              <input
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                value={inputs.email}
+                onChange={(e) =>
+                  setInputs((old) => ({
+                    ...old,
+                    email: e.target.value,
+                  }))
+                }
+                required
+                className="w-full h-10 rounded-md bg-surface-container-low text-on-surface placeholder:text-outline border border-outline-variant px-3 font-body text-body-sm focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-colors"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="font-label text-label-md text-on-surface">
+                  Password
+                </span>
+
+                <span className="font-label text-label-sm text-primary cursor-pointer hover:underline">
+                  Forgot password?
+                </span>
+              </div>
+
+              <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                value={inputs.password}
+                onChange={(e) =>
+                  setInputs((old) => ({
+                    ...old,
+                    password: e.target.value,
+                  }))
+                }
+                required
+                className="w-full h-10 rounded-md bg-surface-container-low text-on-surface placeholder:text-outline border border-outline-variant px-3 font-body text-body-sm focus:border-primary focus:ring-2 focus:ring-primary/15 focus:outline-none transition-colors"
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="w-full h-10 rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-md transition-colors duration-state-change active:scale-[0.98]"
+            >
+              Sign in
+            </button>
+          </form>
+
+          {/* Register */}
+          <div className="pt-4 border-t border-outline-variant flex items-center justify-center gap-1">
+            <span className="font-body text-body-sm text-on-surface-variant">
+              New to TALK?
+            </span>
+
+            <span
+              onClick={() => navigate("/register")}
+              className="font-label text-label-md text-primary hover:underline cursor-pointer"
+            >
+              Create an account
+            </span>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default Login;
+</file>
+
+<file path="Frontend/src/App.jsx">
+import { Routes, Route, Navigate } from "react-router-dom";
+import RegisterForm from "./components/auth/RegisterForm";
+import Home from "./components/Home/Home";
+import Login from "./components/auth/Login";
+import useAuth from "./Hooks/useAuth";
+import Loading from "./components/Loading";
+
+function PublicRoute({ user, children }) {
+  return user ? <Navigate to="/" replace /> : children;
+}
+
+function ProtectedRoute({ user, children }) {
+  return user ? children : <Navigate to="/login" replace />;
+}
+
+function App() {
+  const { user, setUser, loading } = useAuth();
+
+  if (loading) {
+    return <Loading />;
+  }
+
+  return (
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          <PublicRoute user={user}>
+            <Login setUser={setUser} />
+          </PublicRoute>
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          <PublicRoute user={user}>
+            <RegisterForm setUser={setUser} />
+          </PublicRoute>
+        }
+      />
+
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute user={user}>
+            <Home setUser={setUser} user={user} />
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
+  );
+}
+
+export default App;
+</file>
+
+<file path="Frontend/src/index.css">
+@import url("https://fonts.googleapis.com/css2?family=Alata&family=Playfair:ital,wght@0,600;0,700;1,600&family=Red+Hat+Mono:wght@400;500&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  /* COLORS */
+  --color-accent: #d95d39;
+  --color-on-accent: #1c1c1c;
+  --color-accent-text: #a73918;
+  --color-terracotta-soft: #ffede8;
+
+  --color-primary: #1b4332;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #1b4332;
+  --color-on-primary-container: #ffffff;
+
+  --color-secondary: #43664d;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #dde7dc;
+  --color-on-secondary-container: #1c1c18;
+
+  --color-peach-bubble: #f9e4d4;
+  --color-on-peach-bubble: #1c1c18;
+  --color-sage-bubble: #dde7dc;
+  --color-on-sage-bubble: #1c1c18;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-success: #2d6a4f;
+  --color-on-success: #464646;
+
+  --color-background: #fdf9f3;
+  --color-on-background: #1c1c18;
+
+  --color-surface: #fdf9f3;
+  --color-surface-dim: #dddad4;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f7f3ed;
+  --color-surface-container: #f1ede7;
+  --color-surface-container-high: #ebe8e2;
+  --color-surface-container-highest: #e6e2dc;
+
+  --color-on-surface: #1c1c18;
+  --color-surface-variant: #dde4de;
+  --color-on-surface-variant: #414844;
+
+  --color-outline: #5c635e;
+  --color-outline-variant: #c1c8c2;
+
+  --color-inverse-surface: #31302d;
+  --color-inverse-on-surface: #f4f0ea;
+  --color-inverse-primary: #a5d0b9;
+
+  /* FONTS */
+  --font-display: "Playfair", sans-serif;
+  --font-headline: "Playfair", sans-serif;
+  --font-title: "Alata", sans-serif;
+  --font-body: "Alata", sans-serif;
+  --font-label: "Alata", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+
+  /* TYPOGRAPHY */
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 30px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 40px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 32px;
+  --text-headline-md--letter-spacing: -0.15px;
+  --text-headline-md--font-weight: 600;
+
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 28px;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 26px;
+
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 26px;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 22px;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.1px;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--letter-spacing: 0.2px;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.3px;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+
+  /* SPACING */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 48px;
+  --spacing-page-margin: 24px;
+
+  /* BORDER RADIUS */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* TRANSITIONS */
+  --duration-state-change: 150ms;
+  --duration-surface-enter: 220ms;
+  --duration-surface-exit: 150ms;
+
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* GLOBAL BASE STYLES */
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+</file>
+
+<file path="Backend/src/modules/contact/contact.service.js">
+const userModel = require("../../models/user.model");
+const contactModel = require("../../models/contact.model");
+const conversationModel = require("../../models/conversation.model");
+async function removeContact(userId, contactId) {
+  try {
+    const contact = await contactModel.findOneAndDelete({
+      _id: contactId,
+      $or: [{ owner: userId }, { receiver: userId }],
+    });
+
+    if (!contact) {
+      return {
+        success: false,
+        statusCode: 404,
+        message: "contact not found",
+      };
+    }
+
+    return {
+      success: true,
+      statusCode: 200,
+      message: "contact removed successfully",
+    };
+  } catch (error) {
+    console.log("removeContact error:", error.message);
+
+    return {
+      success: false,
+      statusCode: 500,
+      message: "internal server error",
+    };
+  }
+}
+const addContact = async (userId, email) => {
+  try {
+    const receiver = await userModel.findOne({ email });
+    if (!receiver) {
+      return {
+        success: false,
+        message: "user not found",
+        statusCode: 404,
+      };
+    }
+    if (userId === receiver._id.toString()) {
+      return {
+        success: false,
+        message: "cannot add yourself",
+        statusCode: 400,
+      };
+    }
+    const duplicateCheck = await contactModel.find({
+      $or: [
+        { owner: userId, receiver: receiver._id },
+        { owner: receiver._id, receiver: userId },
+      ],
+    });
+    if (duplicateCheck.length > 0) {
+      return {
+        success: false,
+        message: "duplicate contact found/contact already exists",
+        statusCode: 409,
+      };
+    }
+    const contact = await contactModel.create({
+      owner: userId,
+      receiver: receiver._id,
+    });
+    const conversation = await conversationModel.create({
+      participants: [userId, receiver._id],
+    });
+    return {
+      success: true,
+      data: contact,
+      statusCode: 201,
+    };
+  } catch (error) {
+    console.log(error.messaeg);
+    return {
+      success: false,
+      message: "internal server error",
+      statusCode: 500,
+    };
+  }
+};
+
+const getContacts = async (userId) => {
+  try {
+    const contacts = await contactModel
+      .find({
+        $or: [{ owner: userId }, { receiver: userId }],
+      })
+      .populate("owner", "username email profilePic")
+      .populate("receiver", "username email profilePic");
+    const updatedContacts = await Promise.all(
+      contacts.map(async (contact) => {
+        const conversation = await conversationModel
+          .findOne({
+            $and: [
+              { participants: contact.owner._id },
+              { participants: contact.receiver._id },
+              { deletedBy: { $ne: userId } },
+            ],
+          })
+          .populate("lastMessage");
+        return {
+          ...contact.toObject(),
+          lastMessage: conversation?.lastMessage || null,
+        };
+      })
+    );
+    return {
+      statusCode: 200,
+      success: true,
+      data: updatedContacts,
+    };
+  } catch (error) {
+    return {
+      statusCode: 500,
+      success: false,
+      message: "internal server error",
+    };
+  }
+};
+
+module.exports = { addContact, getContacts, removeContact };
+</file>
+
+<file path="Frontend/src/components/auth/RegisterForm.jsx">
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import apiRequest from "../../services/api";
+
+const defaultForm = {
+  username: "",
+  email: "",
+  password: "",
+  confirmPassword: "",
+};
+
+function RegisterForm({ setUser }) {
+  const navigate = useNavigate();
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [inputs, setInputs] = useState(defaultForm);
+  const [image, setImage] = useState(null);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (inputs.password !== inputs.confirmPassword) {
+      setError("passwords does not match");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("username", inputs.username);
+    formData.append("email", inputs.email);
+    formData.append("password", inputs.password);
+
+    if (image) {
+      formData.append("profilePic", image);
+    }
+
+    try {
+      const res = await apiRequest("POST", formData, "/api/auth/register");
+
+      if (!res.ok) {
+        setError(res.data.message || "registration failed");
+        return;
+      }
+
+      setSuccess(res.data.message || "registration successful");
+      navigate("/");
+      setInputs(defaultForm);
+      setImage(null);
+      setUser(res.data.user);
+    } catch (err) {
+      setError(err.message || " registration failed");
+    }
+  }
+
+  return (
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background text-on-surface">
+      {/* Editorial Panel */}
+      <aside className="hidden lg:flex min-h-screen flex-col justify-between p-8 xl:p-10 bg-sage-bubble border-r border-outline-variant">
+        <div className="w-full max-w-md mx-auto flex flex-col gap-5">
+          <img
+            src="/images/talk-illustration.png"
+            alt="TALK botanical illustration"
+            className="w-full aspect-[3/2] object-cover rounded-lg"
+          />
+
+          <div className="flex flex-col gap-2">
+            <h1 className="font-display text-headline-lg leading-tight text-on-surface">
+              Conversations with warmth and room to breathe.
+            </h1>
+
+            <p className="font-body text-body-md text-on-surface-variant">
+              Real-time messaging crafted without the noise. A quieter space for
+              everyday conversations.
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full max-w-md mx-auto">
+          <span className="font-mono text-mono-sm text-on-surface-variant">
+            Made for meaningful conversations.
+          </span>
+        </div>
+      </aside>
+
+      {/* Registration */}
+      <main className="min-h-screen flex items-center justify-center px-5 py-8 sm:px-8">
+        <div className="w-full max-w-[420px] mx-auto flex flex-col gap-4">
+          {/* Heading */}
+          <div className="flex flex-col gap-1">
+            <span className="font-label text-label-sm text-accent-text">
+              GET STARTED
+            </span>
+
+            <h2 className="font-headline text-headline-md text-on-surface">
+              Create your space
+            </h2>
+
+            <p className="font-body text-body-sm text-on-surface-variant">
+              Set up your profile and start conversations with your people.
+            </p>
+          </div>
+
+          {/* Feedback */}
+          {error && (
+            <p
+              role="alert"
+              className="rounded-md border border-error/20 bg-error-container px-3 py-2 text-sm text-on-error-container"
+            >
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p
+              role="status"
+              className="rounded-md border border-outline-variant bg-secondary-container px-3 py-2 text-sm text-on-secondary-container"
+            >
+              {success}
+            </p>
+          )}
+
+          {/* Registration Form */}
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            {/* Username and Email */}
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1 min-w-0">
+                <span className="font-label text-label-md text-on-surface">
+                  Username
+                </span>
+
+                <input
+                  className="w-full h-10 rounded-md border border-outline-variant bg-surface-container-low px-3 font-body text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  name="username"
+                  onChange={(e) => {
+                    setInputs((old) => ({ ...old, username: e.target.value }));
+                  }}
+                  value={inputs.username}
+                  placeholder="Username"
+                  required
+                  type="text"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 min-w-0">
+                <span className="font-label text-label-md text-on-surface">
+                  Email address
+                </span>
+
+                <input
+                  className="w-full h-10 rounded-md border border-outline-variant bg-surface-container-low px-3 font-body text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  name="email"
+                  onChange={(e) => {
+                    setInputs((old) => ({ ...old, email: e.target.value }));
+                  }}
+                  value={inputs.email}
+                  placeholder="you@example.com"
+                  required
+                  type="email"
+                />
+              </label>
+            </div>
+
+            {/* Profile Picture */}
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-label-md text-on-surface">
+                Profile picture
+                <span className="ml-1 font-body text-body-sm text-on-surface-variant">
+                  (optional)
+                </span>
+              </span>
+
+              <input
+                className="w-full cursor-pointer rounded-md border border-dashed border-outline-variant bg-surface-container-low px-3 py-2 font-body text-body-sm text-on-surface-variant file:mr-2 file:cursor-pointer file:rounded-full file:border-0 file:bg-secondary-container file:px-3 file:py-1.5 file:font-label file:text-label-sm file:text-on-secondary-container hover:border-primary"
+                name="profilePic"
+                accept="image/*"
+                onChange={(e) => {
+                  setImage(e.target.files[0]);
+                }}
+                type="file"
+              />
+
+              {image && (
+                <span className="font-body text-body-sm text-secondary">
+                  Selected: {image.name}
+                </span>
+              )}
+            </label>
+
+            {/* Password Fields */}
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex flex-col gap-1 min-w-0">
+                <span className="font-label text-label-md text-on-surface">
+                  Password
+                </span>
+
+                <input
+                  className="w-full h-10 rounded-md border border-outline-variant bg-surface-container-low px-3 font-body text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  name="password"
+                  onChange={(e) => {
+                    setInputs((old) => ({ ...old, password: e.target.value }));
+                  }}
+                  value={inputs.password}
+                  placeholder="Password"
+                  required
+                  type="password"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 min-w-0">
+                <span className="font-label text-label-md text-on-surface">
+                  Confirm password
+                </span>
+
+                <input
+                  className="w-full h-10 rounded-md border border-outline-variant bg-surface-container-low px-3 font-body text-body-sm text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  name="confirmPassword"
+                  onChange={(e) => {
+                    setInputs((old) => ({
+                      ...old,
+                      confirmPassword: e.target.value,
+                    }));
+                  }}
+                  value={inputs.confirmPassword}
+                  placeholder="Confirm"
+                  required
+                  type="password"
+                />
+              </label>
+            </div>
+
+            {/* Submit */}
+            <button
+              type="submit"
+              className="mt-1 w-full h-10 rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-150 hover:bg-secondary active:scale-[0.98]"
+            >
+              Create TALK account
+            </button>
+          </form>
+
+          {/* Login Link */}
+          <div className="flex items-center justify-center gap-1 border-t border-outline-variant pt-4">
+            <span className="font-body text-body-sm text-on-surface-variant">
+              Already have an account?
+            </span>
+
+            <button
+              type="button"
+              className="font-label text-label-md text-primary hover:text-accent transition-colors"
+              onClick={() => navigate("/login")}
+            >
+              Sign in
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default RegisterForm;
+</file>
+
+<file path="Frontend/src/components/Home/ChatWindow.jsx">
+import React, { useState } from "react";
+import Message from "./Message";
+import apiRequest from "../../services/api";
+
+const ChatWindow = ({
+  currentContact,
+  setCurrentContact,
+  messages,
+  setMessages,
+  user,
+  setError,
+}) => {
+  // State
+  const [input, setInput] = useState("");
+  const [inProgress, setInProgress] = useState(false);
+
+  // Handlers
+  async function startConversation() {
+    try {
+      setInProgress(true);
+
+      const conversation = await apiRequest(
+        "POST",
+        { text: input, receiverId: currentContact._id },
+        "/api/message"
+      );
+
+      if (!conversation.data.success) {
+        setError(conversation.data.messagae);
+        setInProgress(false);
+
+        return;
+      }
+
+      setInput("");
+    } catch (err) {
+      console.log(err.message);
+      setError("something went wrong");
+    } finally {
+      setInProgress(false);
+    }
+  }
+
+  // Empty State
+  if (!currentContact) {
+    return (
+      <main className="flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-surface px-4 py-6 text-on-surface sm:px-8">
+        <div className="flex w-full max-w-md flex-col items-center gap-5 text-center sm:gap-6">
+          {/* Illustration */}
+          <img
+            src="/images/talk-illustration.png"
+            alt="Botanical TALK illustration"
+            className="h-36 w-40 rounded-xl object-contain sm:h-44 sm:w-52"
+          />
+
+          {/* Heading and Description */}
+          <div className="flex flex-col gap-2">
+            <h1 className="font-headline text-headline-md text-on-surface">
+              Quiet room, ready for a good conversation.
+            </h1>
+
+            <p className="mx-auto max-w-sm font-body text-body-sm text-on-surface-variant">
+              Select a contact from the left to pick up where you left off, or
+              start a fresh thread with someone new.
+            </p>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-surface text-on-surface">
+      {/* Conversation Header */}
+      <header className="z-10 flex h-[68px] shrink-0 items-center justify-between gap-3 border-b border-outline-variant bg-surface px-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
+          {/* Mobile Back Button */}
+          <button
+            onClick={() => setCurrentContact(null)}
+            aria-label="Back to contacts"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary md:hidden"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+
+          {/* Contact Avatar */}
+          <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
+            <img
+              src={
+                currentContact.profilePic
+                  ? currentContact.profilePic
+                  : "https://img.icons8.com/nolan/1200/user-default.jpg"
+              }
+              alt={currentContact.username}
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          {/* Contact Details */}
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h2 className="truncate font-headline text-headline-sm text-on-surface">
+              {currentContact.username}
+            </h2>
+
+            <span className="font-body text-body-sm text-on-surface-variant">
+              Conversation
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* Messages */}
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 py-4 sm:px-4 sm:py-5">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-2">
+          {messages.length === 0 ? (
+            <div className="flex flex-1 items-center justify-center text-center">
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-peach-bubble text-accent-text">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-5 w-5"
+                    aria-hidden="true"
+                  >
+                    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" />
+                  </svg>
+                </div>
+
+                <p className="font-title text-title-sm text-on-surface">
+                  No messages yet
+                </p>
+
+                <p className="font-body text-body-sm text-outline">
+                  Start the conversation with a message.
+                </p>
+              </div>
+            </div>
+          ) : (
+            messages.map((msg) => (
+              <div key={msg._id} className="w-full">
+                <Message message={msg} user={user} />
+              </div>
+            ))
+          )}
+        </div>
+      </main>
+
+      {/* Message Input */}
+      <footer className="shrink-0 border-t border-outline-variant bg-surface px-3 py-3 sm:px-5 sm:py-4">
+        <div className="mx-auto flex w-full max-w-2xl items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1 transition-colors duration-state-change focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter") {
+                return;
+              }
+              if (input.trim() === "") return;
+              if (inProgress) return;
+              startConversation();
+            }}
+            placeholder={`Write a message to ${currentContact.username}...`}
+            className="min-w-0 flex-1 border-0 bg-transparent px-1 py-2.5 font-body text-body-md text-on-surface outline-none placeholder:text-outline focus:ring-0"
+          />
+
+          <button
+            type="button"
+            onClick={() => {
+              if (input.trim() === "") return;
+              if (inProgress) return;
+              startConversation();
+            }}
+            disabled={inProgress}
+            aria-label="Send message"
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 font-label text-label-md text-on-primary transition-colors duration-state-change hover:bg-secondary active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <span>Send</span>
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <path d="M12 19V5" />
+              <path d="m5 12 7-7 7 7" />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+export default ChatWindow;
+</file>
+
+<file path="Frontend/src/components/Home/Home.jsx">
+import React, { useEffect, useState } from "react";
+import Sidebar from "./Sidebar";
+import ChatWindow from "./ChatWindow";
+import fetchData from "../../services/api";
+import apiRequest from "../../services/api";
+import socket from "../../services/socket";
+import Logout from "../auth/Logout";
+const Home = ({ user, setUser }) => {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [contacts, setContacts] = useState([]);
+  const [currentContact, setCurrentContact] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [conversationId, setConversationId] = useState(null);
+  const [logout, setLogout] = useState(false);
+
+  async function fetchMessages() {
+    try {
+      setMessages([]);
+      setConversationId(null);
+
+      const response = await fetchData(
+        "GET",
+        null,
+        `/api/message?receiverId=${currentContact._id}`
+      );
+
+      if (!response.data.success) {
+        console.log("this one ran");
+        return;
+      }
+
+      setConversationId(response.data.conversationId);
+      return setMessages(response.data.data);
+    } catch (err) {
+      console.log(err);
+      return setError("something went wrong");
+    }
+  }
+
+  async function getContacts() {
+    setError("");
+    setMessages([]);
+
+    try {
+      const result = await apiRequest("GET", {}, "/api/contact");
+
+      if (!result.ok) {
+        return setError(result.data.message);
+      }
+
+      setContacts(result.data.data);
+      return;
+    } catch (err) {
+      console.log(err.message);
+      setError("something went wrong");
+    }
+  }
+
+  // Effects
+  useEffect(() => {
+    function handleNewMsg(msg) {
+      setMessages((prev) => [...prev, msg]);
+    }
+
+    socket.on("new-message", handleNewMsg);
+
+    return () => {
+      socket.off("new-message", handleNewMsg);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!conversationId) return;
+
+    console.log(conversationId);
+
+    socket.emit("join-conversation", conversationId);
+
+    return () => {
+      socket.emit("leave-conversation", conversationId);
+    };
+  }, [conversationId]);
+
+  useEffect(() => {
+    getContacts();
+  }, []);
+
+  useEffect(() => {
+    function handleConnect() {
+      console.log("SOCKET CONNECTED:", socket.id);
+    }
+
+    socket.on("connect", handleConnect);
+
+    if (socket.connected) {
+      handleConnect();
+    }
+
+    socket.on("connect_error", (err) => {
+      console.log("SOCKET ERROR:", err.message);
+    });
+
+    return () => {
+      socket.off("connect", handleConnect);
+      socket.off("connect_error");
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!currentContact) return;
+    fetchMessages();
+  }, [currentContact]);
+
+  return (
+    <>
+      <div className="flex h-dvh w-full overflow-hidden bg-background text-white md:gap-4 md:p-4">
+        <div
+          className={`${
+            currentContact ? "hidden" : "flex"
+          } w-full md:flex md:w-1/4 md:min-w-[280px] md:max-w-[360px]`}
+        >
+          <Sidebar
+            email={email}
+            setEmail={setEmail}
+            setError={setError}
+            error={error}
+            contacts={contacts}
+            getContacts={getContacts}
+            currentContact={currentContact}
+            setCurrentContact={setCurrentContact}
+            user={user}
+            setUser={setUser}
+            setLogout={setLogout}
+          />
+        </div>
+
+        {/* Chat Window */}
+        <div
+          className={`${
+            currentContact ? "flex" : "hidden"
+          } w-full min-w-0 md:flex md:flex-1`}
+        >
+          <ChatWindow
+            user={user}
+            setError={setError}
+            setMessages={setMessages}
+            messages={messages}
+            currentContact={currentContact}
+            setCurrentContact={setCurrentContact}
+          />
+        </div>
+      </div>
+
+      {logout && (
+        <Logout
+          logout={logout}
+          setLogout={setLogout}
+          setError={setError}
+          setUser={setUser}
+        />
+      )}
+    </>
+  );
+};
+
+export default Home;
+</file>
+
+<file path="Frontend/src/components/Home/Sidebar.jsx">
+import React, { useState } from "react";
+import AddForm from "./AddForm";
+import apiRequest from "../../services/api";
+
+const Sidebar = ({
+  email,
+  currentContact,
+  setCurrentContact,
+  setEmail,
+  setError,
+  error,
+  contacts,
+  getContacts,
+  user,
+  setUser,
+  setLogout,
+}) => {
+  function formatMessageTime(date) {
+    if (!date) return "";
+
+    return new Date(date).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  async function handleRemoveContact(contactId) {
+    try {
+      setError("");
+
+      const response = await apiRequest(
+        "DELETE",
+        {},
+        `/api/contact/${contactId}`
+      );
+
+      if (!response.ok) {
+        return setError(response.data.message);
+      }
+      setCurrentContact(null);
+      await getContacts();
+    } catch (err) {
+      console.log(err.message);
+      setError("Could not remove contact");
+    }
+  }
+
+  return (
+    <aside className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-surface-container-low text-on-surface md:border-r md:border-outline-variant">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 pt-4 pb-3">
+        <div className="flex items-center gap-2">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary">
+            <svg
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="h-[18px] w-[18px]"
+              aria-hidden="true"
+            >
+              <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z" />
+            </svg>
+          </div>
+
+          <h1 className="font-headline text-headline-md tracking-tight text-primary">
+            TALK
+          </h1>
+        </div>
+
+        <button
+          onClick={() => {
+            setLogout(true);
+          }}
+          title="Logout"
+          aria-label="Logout"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-terracotta-soft text-accent-text transition-colors duration-state-change hover:bg-accent hover:text-on-accent"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-[18px] w-[18px]"
+            aria-hidden="true"
+          >
+            <path d="M10 17l5-5-5-5" />
+            <path d="M15 12H3" />
+            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+          </svg>
+        </button>
+      </div>
+
+      {/* User Profile */}
+      <div className="mx-3 mb-3 flex items-center gap-2.5 rounded-md border border-outline-variant bg-surface-container-lowest p-2">
+        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full">
+          <img
+            src={
+              user.profilePic ||
+              "https://img.icons8.com/nolan/1200/user-default.jpg"
+            }
+            alt={user.username}
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-title text-title-sm text-on-surface">
+            {user.username}
+          </span>
+          <span className="font-body text-body-sm text-primary">Signed in</span>
+        </div>
+      </div>
+
+      {/* Conversations Heading */}
+      <div className="px-4 pb-2 pt-1">
+        <h2 className="font-label text-label-sm text-outline">Conversations</h2>
+      </div>
+
+      {/* Contact List */}
+      <nav
+        aria-label="Contacts"
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-3"
+      >
+        {contacts.map((contact) => {
+          const isActive = currentContact?._id === contact._id;
+
+          return (
+            <div
+              key={contact._id}
+              onClick={() => {
+                setCurrentContact(contact);
+                navigate("/");
+              }}
+              className={`group flex min-w-0 cursor-pointer items-center gap-2 rounded-md border p-2 transition-colors duration-state-change ${
+                isActive
+                  ? "border-accent/40 bg-peach-bubble"
+                  : "border-transparent hover:bg-surface-container"
+              }`}
+            >
+              {/* Avatar */}
+              <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full">
+                <img
+                  src={
+                    contact.profilePic ||
+                    "https://img.icons8.com/nolan/1200/user-default.jpg"
+                  }
+                  alt={contact.username}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+
+              {/* Contact Details */}
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex items-center justify-between gap-1">
+                  <h3
+                    className={`truncate font-title text-title-sm ${
+                      isActive ? "text-on-peach-bubble" : "text-on-surface"
+                    }`}
+                  >
+                    {contact.username}
+                  </h3>
+
+                  <span
+                    className={`shrink-0 font-mono text-[10px] tabular-nums ${
+                      isActive ? "text-primary" : "text-outline"
+                    }`}
+                  >
+                    {contact.lastMessage
+                      ? formatMessageTime(contact.lastMessage.createdAt)
+                      : ""}
+                  </span>
+                </div>
+
+                <div className="flex min-w-0 items-center justify-between gap-1">
+                  <p
+                    className={`truncate font-body text-body-sm ${
+                      isActive ? "text-on-surface-variant" : "text-outline"
+                    }`}
+                  >
+                    {contact.lastMessage
+                      ? `${
+                          contact.lastMessage.sender === user._id
+                            ? "You"
+                            : contact.username
+                        }: ${contact.lastMessage.text}`
+                      : "No messages yet"}
+                  </p>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveContact(contact.contactId);
+                    }}
+                    title="Remove contact"
+                    aria-label={`Remove ${contact.username}`}
+                    className="shrink-0 rounded-md p-1 text-outline opacity-100 transition-colors hover:bg-error-container hover:text-error sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 6h18" />
+                      <path d="M8 6V4h8v2" />
+                      <path d="m19 6-1 14H6L5 6" />
+                      <path d="M10 11v5M14 11v5" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {contacts.length === 0 && (
+          <div className="flex flex-1 flex-col items-center justify-center px-5 text-center">
+            <p className="font-title text-title-sm text-on-surface-variant">
+              No conversations yet
+            </p>
+            <p className="mt-1 font-body text-body-sm text-outline">
+              Add a contact to start chatting.
+            </p>
+          </div>
+        )}
+      </nav>
+
+      {/* Add Contact */}
+      <div className="shrink-0 border-t border-outline-variant p-3">
+        <AddForm
+          email={email}
+          error={error}
+          setError={setError}
+          setEmail={setEmail}
+          getContacts={getContacts}
+        />
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;
+</file>
+
+<file path="Backend/src/modules/auth/auth.controller.js">
+const bcrypt = require("bcrypt");
+const userModel = require("../../models/user.model");
+const jwt = require("jsonwebtoken");
+const { uploadImage } = require("../../config/cloudinary");
+const cookieOptions = {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+};
+async function logout(req, res) {
+  res.clearCookie("token", cookieOptions);
+  res.status(200).json({
+    success: true,
+    statusCode: 200,
+    message: "logged out successfully",
+  });
+}
+
+async function register(req, res) {
+  try {
+    const { username, email, password } = req.body;
+    let profilePic = "";
+    if (req.file) {
+      const result = await uploadImage(req.file.buffer);
+      profilePic = result.secure_url;
+    }
+    let hashedPassword = await bcrypt.hash(password, 10);
+    const user = await userModel.create({
+      username,
+      email,
+      password: hashedPassword,
+      profilePic,
+    });
+    let token = jwt.sign(
+      { username: user.username, email: user.email, user: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "7d" }
+    );
+    res.cookie("token", token, cookieOptions);
+    return res.status(201).json({ username, email });
+  } catch (err) {
+    console.log(err);
+    if (err.code === 11000) {
+      return res.status(409).json({
+        success: true,
+        statusCode: 409,
+        message: "user already exists",
+      });
+    }
+    return res.status(500).json({
+      success: true,
+      statusCode: 500,
+      message: "something went wrong",
+    });
+  }
+}
+
+function getMe(req, res) {
+  res.status(200).json({
+    user: req.user,
+    success: true,
+    statusCode: 200,
+  });
+}
+
+async function login(req, res) {
+  try {
+    const { email, password } = req.body;
+    const user = await userModel.findOne({ email });
+
+    if (!user)
+      return res.status(401).json({
+        message: "incorrect email and password",
+      });
+
+    const passCheck = await bcrypt.compare(password, user.password);
+    if (!passCheck) {
+      return res.status(401).json({
+        message: "incorrect email and password",
+      });
+    }
+    const token = jwt.sign({ user: user._id }, process.env.JWT_SECRET);
+    res.cookie("token", token, cookieOptions);
+    return res.status(200).json({
+      message: "login successful",
+      user: { username: user.username, profilePic: user.profilePic },
+    });
+  } catch (err) {
+    return res.status(500).json({
+      message: err.message,
+    });
+  }
+}
+module.exports = { register, login, logout, getMe };
+</file>
+
+</files>

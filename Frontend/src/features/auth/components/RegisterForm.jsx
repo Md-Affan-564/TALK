@@ -1,58 +1,18 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import apiRequest from "../../services/api";
+import React from "react";
+import { useRegister } from "../hooks/useRegister";
 
-const defaultForm = {
-  username: "",
-  email: "",
-  password: "",
-  confirmPassword: "",
-};
-
-function RegisterForm({ setUser }) {
-  const navigate = useNavigate();
-
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [inputs, setInputs] = useState(defaultForm);
-  const [image, setImage] = useState(null);
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    setError("");
-    setSuccess("");
-
-    if (inputs.password !== inputs.confirmPassword) {
-      setError("passwords does not match");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("username", inputs.username);
-    formData.append("email", inputs.email);
-    formData.append("password", inputs.password);
-
-    if (image) {
-      formData.append("profilePic", image);
-    }
-
-    try {
-      const res = await apiRequest("POST", formData, "/api/auth/register");
-
-      if (!res.ok) {
-        setError(res.data.message || "registration failed");
-        return;
-      }
-
-      setSuccess(res.data.message || "registration successful");
-      navigate("/");
-      setInputs(defaultForm);
-      setImage(null);
-      setUser(res.data.user);
-    } catch (err) {
-      setError(err.message || " registration failed");
-    }
-  }
+function RegisterForm() {
+  const {
+    inputs,
+    setInputs,
+    image,
+    setImage,
+    error,
+    success,
+    handleSubmit,
+    isPending,
+    navigate,
+  } = useRegister();
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background text-on-surface">
@@ -233,9 +193,10 @@ function RegisterForm({ setUser }) {
             {/* Submit */}
             <button
               type="submit"
+              disabled={isPending}
               className="mt-1 w-full h-10 rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-150 hover:bg-secondary active:scale-[0.98]"
             >
-              Create TALK account
+              {isPending ? "Creating account..." : "Create TALK account"}
             </button>
           </form>
 
