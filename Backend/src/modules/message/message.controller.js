@@ -28,18 +28,26 @@ const sendMessageController = async (req, res) => {
 const markMessageAsReadController = async (req, res) => {
   try {
     const conversationId = req.params.conversationId;
+    const messageIds = req.body?.messageIds;
 
-    const result = await markMessagesAsRead(req.user._id, conversationId);
+    const result = await markMessagesAsRead(
+      req.user._id,
+      conversationId,
+      messageIds
+    );
 
     if (!result.success) {
       return res.status(result.statusCode).json(result);
     }
 
-    const io = req.app.get("io");
+    if (result.data?.messageIds?.length > 0) {
+      const io = req.app.get("io");
 
-    io.to(String(conversationId)).emit("messages-read", {
-      readerId: String(req.user._id),
-    });
+      io.to(String(conversationId)).emit("messages-read", {
+        readerId: String(req.user._id),
+        messageIds: result.data.messageIds,
+      });
+    }
     return res.status(result.statusCode).json(result);
   } catch (err) {
     console.log(err.message);

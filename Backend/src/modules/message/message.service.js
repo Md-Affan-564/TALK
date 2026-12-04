@@ -72,7 +72,7 @@ async function sendMessage(sender, receiver, text) {
   }
 }
 
-async function markMessagesAsRead(userId, conversationId) {
+async function markMessagesAsRead(userId, conversationId, messageIds) {
   try {
     if (!(await isParticipant(conversationId, userId))) {
       return {
@@ -81,12 +81,30 @@ async function markMessagesAsRead(userId, conversationId) {
         success: false,
       };
     }
+
+    const filter = {
+      conversation: conversationId,
+      sender: { $ne: userId },
+      read: false,
+    };
+
+    if (Array.isArray(messageIds) && messageIds.length > 0) {
+      filter._id = { $in: messageIds };
+    }
+
+    const unreadDocs = await messageModel.find(filter).select("_id").lean();
+    const updatedIds = unreadDocs.map((doc) => String(doc._id));
+
+    if (updatedIds.length === 0) {
+      return {
+        success: true,
+        statusCode: 200,
+        data: { modifiedCount: 0, messageIds: [] },
+      };
+    }
+
     const markedMessages = await messageModel.updateMany(
-      {
-        conversation: conversationId,
-        sender: { $ne: userId },
-        read: false,
-      },
+      { _id: { $in: updatedIds }, read: false },
       {
         $set: {
           read: true,
@@ -103,7 +121,7 @@ async function markMessagesAsRead(userId, conversationId) {
     return {
       success: true,
       statusCode: 200,
-      data: markedMessages,
+      data: { ...markedMessages, messageIds: updatedIds },
     };
   } catch (error) {
     console.log(error.message);
