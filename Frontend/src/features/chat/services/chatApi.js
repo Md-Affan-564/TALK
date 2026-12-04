@@ -15,8 +15,12 @@ export const sendMessage = (payload) => {
 export const removeContact = (contactId) => {
   return apiRequest("DELETE", {}, `/api/contact/${contactId}`);
 };
-export const markMessagesAsRead = (conversationId) => {
-  return apiRequest("PATCH", {}, `/api/message/${conversationId}/read`);
+export const markMessagesAsRead = (conversationId, messageIds) => {
+  return apiRequest(
+    "PATCH",
+    Array.isArray(messageIds) ? { messageIds } : {},
+    `/api/message/${conversationId}/read`
+  );
 };
 export const addContact = (email) => {
   return apiRequest("POST", { email }, "/api/contact");

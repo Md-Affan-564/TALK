@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Message from "./Message";
 import { useChatStore } from "../services/chatStore";
 import { useMessages } from "../hooks/useMessages";
@@ -11,6 +11,13 @@ const ChatWindow = ({ user }) => {
   const setCurrentContact = useChatStore((state) => state.setCurrentContact);
 
   const [input, setInput] = useState("");
+  const [isTabVisible, setIsTabVisible] = useState(
+    () => typeof document === "undefined" || document.visibilityState === "visible"
+  );
+
+  const scrollContainerRef = useRef(null);
+  const visibleUnreadIdsRef = useRef(new Set());
+  const inFlightReadIdsRef = useRef(new Set());
 
   const {
     messages,
@@ -44,14 +51,38 @@ const ChatWindow = ({ user }) => {
   useEffect(() => {
     if (!conversationId) return;
 
-    socket.emit("join-conversation", conversationId);
+    function joinRoom() {
+      socket.emit("join-conversation", conversationId);
+    }
+
+    joinRoom();
+    socket.on("connect", joinRoom);
 
     return () => {
+      socket.off("connect", joinRoom);
       socket.emit("leave-conversation", conversationId);
     };
   }, [conversationId]);
+
   useEffect(() => {
+    visibleUnreadIdsRef.current.clear();
+    inFlightReadIdsRef.current.clear();
+  }, [conversationId]);
+
+  useEffect(() => {
+    function handleVisibilityChange() {
+      setIsTabVisible(document.visibilityState === "visible");
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, []);
+
+  const flushVisibleReadMessages = useCallback(() => {
     if (
+      !isTabVisible ||
       isLoading ||
       !conversationId ||
       !currentContact ||
@@ -61,23 +92,74 @@ const ChatWindow = ({ user }) => {
       return;
     }
 
-    const hasUnreadMessages = messages.some(
-      (message) =>
-        String(message.sender?._id || message.sender) !== String(user._id) &&
-        !message.read
+    const idsToMark = Array.from(visibleUnreadIdsRef.current).filter(
+      (id) => !inFlightReadIdsRef.current.has(id)
     );
 
-    if (hasUnreadMessages) {
-      handleMarkAsRead();
-    }
+    if (idsToMark.length === 0) return;
+
+    idsToMark.forEach((id) => inFlightReadIdsRef.current.add(id));
+
+    handleMarkAsRead(idsToMark).catch(() => {
+      idsToMark.forEach((id) => inFlightReadIdsRef.current.delete(id));
+    });
   }, [
-    messages,
+    isTabVisible,
     isLoading,
     conversationId,
-    currentContact?._id,
+    currentContact,
     user?._id,
     isMarkingAsRead,
+    handleMarkAsRead,
   ]);
+
+  useEffect(() => {
+    flushVisibleReadMessages();
+  }, [flushVisibleReadMessages]);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container || isLoading || !conversationId || !user?._id) return;
+
+    const unreadElements = container.querySelectorAll(
+      '[data-unread-incoming="true"]'
+    );
+    if (unreadElements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        let hasNewVisible = false;
+
+        entries.forEach((entry) => {
+          const messageId = entry.target.dataset.messageId;
+          if (!messageId) return;
+
+          if (entry.isIntersecting) {
+            if (!visibleUnreadIdsRef.current.has(messageId)) {
+              visibleUnreadIdsRef.current.add(messageId);
+              hasNewVisible = true;
+            }
+          } else {
+            visibleUnreadIdsRef.current.delete(messageId);
+          }
+        });
+
+        if (hasNewVisible) {
+          flushVisibleReadMessages();
+        }
+      },
+      {
+        root: container,
+        threshold: 0.5,
+      }
+    );
+
+    unreadElements.forEach((el) => observer.observe(el));
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [messages, isLoading, conversationId, user?._id, flushVisibleReadMessages]);
   if (!currentContact) {
     return (
       <main className="flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-surface px-4 py-6 text-on-surface sm:px-8">
@@ -151,7 +233,10 @@ const ChatWindow = ({ user }) => {
       </header>
 
       {/* Messages */}
-      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 py-4 sm:px-4 sm:py-5">
+      <main
+        ref={scrollContainerRef}
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 py-4 sm:px-4 sm:py-5"
+      >
         {isLoading ? (
           <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-end gap-6 py-4">
             <div className="flex justify-start">
@@ -210,11 +295,22 @@ const ChatWindow = ({ user }) => {
                 </div>
               </div>
             ) : (
-              messages.map((msg) => (
-                <div key={msg._id} className="w-full">
-                  <Message message={msg} user={user} />
-                </div>
-              ))
+              messages.map((msg) => {
+                const isUnreadIncoming =
+                  String(msg.sender?._id || msg.sender) !==
+                    String(user?._id) && !msg.read;
+
+                return (
+                  <div
+                    key={msg._id}
+                    data-message-id={msg._id}
+                    data-unread-incoming={isUnreadIncoming ? "true" : "false"}
+                    className="w-full"
+                  >
+                    <Message message={msg} user={user} />
+                  </div>
+                );
+              })
             )}
           </div>
         )}

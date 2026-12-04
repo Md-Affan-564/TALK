@@ -23,9 +23,10 @@ export const useMessages = (contactId) => {
     return result;
   }
 
-  async function handleMarkAsRead() {
+  async function handleMarkAsRead(messageIds) {
     if (!conversationId) return;
-    await markMessagesAsReadMutation.mutateAsync();
+    if (Array.isArray(messageIds) && messageIds.length === 0) return;
+    await markMessagesAsReadMutation.mutateAsync(messageIds);
   }
   return {
     handleMarkAsRead,
