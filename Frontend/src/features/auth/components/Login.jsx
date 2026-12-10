@@ -143,7 +143,7 @@ const Login = () => {
 
           {/* Google */}
           <a
-            href={`${import.meta.env.VITE_API_URL}/api/auth/google`}
+            href={`/api/auth/google`}
             className="w-full h-10 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-surface-container flex items-center justify-center gap-2 font-label text-label-md text-on-surface transition-colors duration-state-change active:scale-[0.98]"
           >
             <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
