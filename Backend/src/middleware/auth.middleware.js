@@ -5,7 +5,7 @@ async function protectRoute(req, res, next) {
   try {
     // FLAG 1: Check cookie
     let token = req.cookies.token;
-
+    console.log("[me] token present:", !!token);
     if (!token) {
       return res.status(401).json({
         flag: "AUTH_01_NO_COOKIE",
