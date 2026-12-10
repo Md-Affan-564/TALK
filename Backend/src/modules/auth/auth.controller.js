@@ -19,13 +19,11 @@ async function logout(req, res) {
 }
 
 async function googleRedirect(req, res) {
-  const state = crypto.randomBytes(16).toString("hex");
-  res.cookie("oauth_state", state, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? "none" : "lax",
-    maxAge: 10 * 60 * 1000,
-  });
+  const state = jwt.sign(
+    { nonce: crypto.randomBytes(16).toString("hex") },
+    process.env.JWT_SECRET,
+    { expiresIn: "10m" }
+  );
 
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.searchParams.set("client_id", process.env.GOOGLE_CLIENT_ID);
@@ -40,12 +38,15 @@ async function googleRedirect(req, res) {
 
 async function googleCallback(req, res) {
   const { code, state } = req.query;
-  const savedState = req.cookies.oauth_state;
 
-  if (!code || !state || state !== savedState) {
+  if (!code || !state) {
     return res.status(400).json({ message: "invalid oauth state" });
   }
-  res.clearCookie("oauth_state");
+  try {
+    jwt.verify(state, process.env.JWT_SECRET); // validates signature + expiry
+  } catch (err) {
+    return res.status(400).json({ message: "invalid oauth state" });
+  }
 
   // Exchange code for tokens
   const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
