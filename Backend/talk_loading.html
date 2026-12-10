@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Loading</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] flex bg-surface text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar Skeleton -->
+    <aside class="w-80 shrink-0 min-h-[1024px] bg-surface-container-low border-r border-outline-variant hidden md:flex flex-col justify-between p-gutter-md gap-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+            </div>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tracking-tight">TALK</span>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-surface-container-high animate-pulse"></div>
+        </div>
+
+        <!-- Search Input Skeleton -->
+        <div class="w-full h-10 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center px-gutter-md gap-gutter-sm">
+          <div class="w-4 h-4 rounded-full bg-surface-container-high animate-pulse"></div>
+          <div class="w-36 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+        </div>
+
+        <!-- Conversation List Skeletons -->
+        <div class="flex flex-col gap-gutter-xs" aria-hidden="true">
+          <div class="px-gutter-sm pb-1">
+            <div class="w-24 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md bg-surface-container">
+            <div class="w-11 h-11 rounded-full bg-sage-bubble shrink-0 animate-pulse"></div>
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="w-28 h-3.5 rounded-full bg-surface-container-highest animate-pulse"></div>
+                <div class="w-10 h-3 rounded-full bg-surface-container-highest animate-pulse"></div>
+              </div>
+              <div class="w-40 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md">
+            <div class="w-11 h-11 rounded-full bg-peach-bubble shrink-0 animate-pulse"></div>
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="w-32 h-3.5 rounded-full bg-surface-container-high animate-pulse"></div>
+                <div class="w-10 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+              </div>
+              <div class="w-36 h-3 rounded-full bg-surface-container animate-pulse"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md">
+            <div class="w-11 h-11 rounded-full bg-surface-container-high shrink-0 animate-pulse"></div>
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="w-24 h-3.5 rounded-full bg-surface-container-high animate-pulse"></div>
+                <div class="w-12 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+              </div>
+              <div class="w-44 h-3 rounded-full bg-surface-container animate-pulse"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm p-gutter-sm rounded-md">
+            <div class="w-11 h-11 rounded-full bg-surface-container-high shrink-0 animate-pulse"></div>
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="w-28 h-3.5 rounded-full bg-surface-container-high animate-pulse"></div>
+                <div class="w-8 h-3 rounded-full bg-surface-container-high animate-pulse"></div>
+              </div>
+              <div class="w-32 h-3 rounded-full bg-surface-container animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Footer Skeleton -->
+      <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-8 h-8 rounded-full bg-surface-container-high animate-pulse"></div>
+          <div class="w-24 h-3.5 rounded-full bg-surface-container-high animate-pulse"></div>
+        </div>
+        <div class="w-5 h-5 rounded-full bg-surface-container-high animate-pulse"></div>
+      </div>
+    </aside>
+
+    <!-- Main Loading State -->
+    <main class="flex-1 min-h-[1024px] flex items-center justify-center p-gutter-xl bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="max-w-md w-full bg-surface-container-lowest border border-outline-variant rounded-xl p-gutter-xl flex flex-col items-center text-center gap-gutter-lg shadow-sm">
+
+        <!-- Tactile Editorial Spinner -->
+        <div class="relative w-20 h-20 flex items-center justify-center">
+          <svg class="w-20 h-20 animate-spin" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="34" stroke="currentColor" class="text-surface-container-high" stroke-width="4" style="transform-box: fill-box; transform-origin: center;"></circle>
+            <path d="M40 6 A34 34 0 0 1 74 40" stroke="currentColor" class="text-primary" stroke-width="4" stroke-linecap="round" style="transform-box: fill-box; transform-origin: center;"></path>
+            <path d="M74 40 A34 34 0 0 1 64 64" stroke="currentColor" class="text-accent" stroke-width="4" stroke-linecap="round" style="transform-box: fill-box; transform-origin: center;"></path>
+          </svg>
+          <div class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center absolute">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+          </div>
+        </div>
+
+        <!-- Status Copy -->
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface text-balance">
+            Gathering your conversations
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Syncing recent messages, shared studio files, and unread threads.
+          </p>
+        </div>
+
+        <!-- Progress Track -->
+        <div class="w-full flex flex-col gap-gutter-sm">
+          <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Loading conversations">
+            <div class="w-2/3 h-2 rounded-full bg-primary"></div>
+          </div>
+          <div class="flex items-center justify-between text-outline">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">Connecting to TALK</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-accent-text tabular-nums">68%</span>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+
+
+</body></html>

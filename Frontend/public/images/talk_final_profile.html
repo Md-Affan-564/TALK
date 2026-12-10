@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TALK — Final Profile</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D95D39',
+        'on-accent': '#1C1C1C',
+        'accent-text': '#A73918',
+        'terracotta-soft': '#FFEDE8',
+        'primary': '#1B4332',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#FFFFFF',
+        'secondary': '#43664D',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#DDE7DC',
+        'on-secondary-container': '#1C1C18',
+        'peach-bubble': '#F9E4D4',
+        'on-peach-bubble': '#1C1C18',
+        'sage-bubble': '#DDE7DC',
+        'on-sage-bubble': '#1C1C18',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#2D6A4F',
+        'on-success': '#464646',
+        'background': '#FDF9F3',
+        'on-background': '#1C1C18',
+        'surface': '#FDF9F3',
+        'surface-dim': '#DDDAD4',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F7F3ED',
+        'surface-container': '#F1EDE7',
+        'surface-container-high': '#EBE8E2',
+        'surface-container-highest': '#E6E2DC',
+        'on-surface': '#1C1C18',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#5C635E',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#31302D',
+        'inverse-on-surface': '#F4F0EA',
+        'inverse-primary': '#A5D0B9',
+        'dark-accent': '#C4A7E7',
+        'dark-on-accent': '#1F1233',
+        'dark-terracotta-soft': '#2E2340',
+        'dark-primary': '#C4A7E7',
+        'dark-on-primary': '#1F1233',
+        'dark-primary-container': '#3B2D54',
+        'dark-on-primary-container': '#F2ECFA',
+        'dark-secondary': '#D1A9B3',
+        'dark-on-secondary': '#2E151C',
+        'dark-peach-bubble': '#221E29',
+        'dark-on-peach-bubble': '#EFEBF5',
+        'dark-sage-bubble': '#3B2D54',
+        'dark-on-sage-bubble': '#F2ECFA',
+        'dark-success': '#C4A7E7',
+        'dark-surface': '#161318',
+        'dark-surface-container-lowest': '#100E12',
+        'dark-surface-container-low': '#1E1A21',
+        'dark-surface-container': '#252029',
+        'dark-surface-container-high': '#2F2934',
+        'dark-on-surface': '#F2ECE9',
+        'dark-on-surface-variant': '#626663',
+        'dark-outline': '#B3A9B2',
+        'dark-outline-variant': '#443C4A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Alata"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Alata"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Playfair:ital,wght@0,600;0,700;1,600&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+
+  <div class="min-h-[1024px] flex flex-col bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-10 bg-surface-container-lowest border-b border-outline-variant px-gutter-md sm:px-gutter-xl py-gutter-md flex items-center justify-between">
+      <a href="#back" class="inline-flex items-center gap-gutter-xs text-on-surface-variant hover:text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        <span data-design-text-token="label-md">Back to chats</span>
+      </a>
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">forum</span>
+        </div>
+        <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">TALK</span>
+      </div>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-outline">Profile</span>
+    </header>
+
+    <main class="flex-1 max-w-5xl mx-auto w-full px-gutter-md sm:px-gutter-xl py-gutter-lg sm:py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- 1. Profile Header -->
+      <section aria-label="Profile header" class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+        <div class="h-24 sm:h-28 bg-sage-bubble border-b border-outline-variant"></div>
+
+        <div class="px-gutter-lg sm:px-gutter-xl pb-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-end justify-between gap-gutter-md -mt-12 sm:-mt-14">
+            <div class="flex flex-wrap items-end gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBziEBSCNczoFnEEWtca2Oxi2InDhVZt4iRALznDVtsnGhIb6mTzO8_GB714d9uinUAIuVb97oDWAy6C5iXnFZdp05S7QySLx-El3gj0Ghb9uMt7I472fU1kiBB7ey7UDTIKHPab5gwzK-7BBRpsFeUxOJ4pNeEHIZ7bgpfJITJDdzrJKoBl_1abuqbtEwl4oR7-ibYY9RfCm0A-nTVuFNDmNpv1Ig69em0KDU1tzmtAAbVwQShcQ" alt="Julian Mercer" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-4 border-surface-container-lowest ring-1 ring-outline-variant shrink-0">
+              <div class="flex flex-wrap items-center gap-gutter-sm pb-1">
+                <h1 data-design-text-token="display-lg" class="font-headline text-display-lg-mobile sm:text-display-lg text-on-surface">Julian Mercer</h1>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline">@julianm</span>
+              </div>
+            </div>
+
+            <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary hover:bg-secondary font-label text-label-md inline-flex items-center gap-gutter-sm transition-colors duration-state-change ease-state-change shadow-sm">
+              <span class="material-symbols-outlined text-[16px]">edit</span>
+              <span data-design-text-token="label-md">Edit Profile</span>
+            </button>
+          </div>
+
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose text-pretty pt-gutter-xs">
+            Designing warm digital tools, print monographs, and quiet spaces for creative teams in Portland.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2. Personal Details (Horizontal 3-Column Strip) -->
+      <section aria-labelledby="personal-details-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="personal-details-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Personal details</h2>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant shadow-sm">
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs text-outline">
+              <span class="material-symbols-outlined text-[16px]">mail</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Email address</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">julian@studio.co</span>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs text-outline">
+              <span class="material-symbols-outlined text-[16px]">badge</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Account ID</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface px-gutter-sm py-gutter-xs rounded bg-surface-container-low border border-outline-variant tabular-nums">TLK-8492-JM</span>
+              <button type="button" aria-label="Copy Account ID" class="w-8 h-8 rounded-full hover:bg-surface-container text-outline hover:text-primary flex items-center justify-center transition-colors duration-state-change ease-state-change shrink-0">
+                <span class="material-symbols-outlined text-[16px]">content_copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <div class="flex items-center gap-gutter-xs text-outline">
+              <span class="material-symbols-outlined text-[16px]">calendar_today</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Joined date</span>
+            </div>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">March 14, 2024</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Account Overview (Horizontal 3-Column Strip) -->
+      <section aria-labelledby="account-overview-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="account-overview-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Account overview</h2>
+
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-outline-variant shadow-sm">
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Account status</span>
+            <div>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-sage-bubble text-on-sage-bubble">
+                <span class="w-2 h-2 rounded-full bg-success"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Total contacts</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums">42</span>
+          </div>
+
+          <div class="p-gutter-lg flex flex-col justify-between gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Total conversations</span>
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-accent-text tabular-nums">18</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Account Actions (Horizontal 3-Column Row) -->
+      <section aria-labelledby="account-actions-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="account-actions-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Account actions</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <button type="button" class="h-full p-gutter-md rounded-xl bg-surface-container-lowest hover:bg-sage-bubble/40 border border-outline-variant flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change ease-state-change shadow-sm">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-sage-bubble text-on-sage-bubble flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">lock_reset</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Change password</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Update credentials</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-outline shrink-0">chevron_right</span>
+          </button>
+
+          <button type="button" class="h-full p-gutter-md rounded-xl bg-surface-container-lowest hover:bg-peach-bubble/50 border border-outline-variant flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change ease-state-change shadow-sm">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-peach-bubble text-on-peach-bubble flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">logout</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Log out</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Sign out of device</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-outline shrink-0">chevron_right</span>
+          </button>
+
+          <button type="button" class="h-full p-gutter-md rounded-xl bg-terracotta-soft/70 hover:bg-error-container border border-error/20 flex items-center justify-between gap-gutter-md text-left transition-colors duration-state-change ease-state-change shadow-sm">
+            <div class="flex items-center gap-gutter-md">
+              <div class="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">delete_forever</span>
+              </div>
+              <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-error-container">Delete account</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-error-container">Remove profile</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[20px] text-on-error-container shrink-0">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+
+</body></html>
