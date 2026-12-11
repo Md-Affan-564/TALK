@@ -11,6 +11,7 @@ const cookieOptions = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
   sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  path: "/",
 };
 async function githubRedirect(req, res) {
   const state = crypto.randomBytes(16).toString("hex");
