@@ -31,6 +31,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: false,
     },
+    githubId: {
+      type: String,
+      sparse: true,
+      unique: true,
+    },
   },
   {
     timestamps: true,

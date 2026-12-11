@@ -37,6 +37,7 @@ async function protectRoute(req, res, next) {
       _id: info.user,
       username: user.username,
       email: user.email,
+      profilePic: user.profilePic,
     };
 
     return next();
