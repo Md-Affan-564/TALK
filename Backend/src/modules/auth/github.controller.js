@@ -9,8 +9,8 @@ const {
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:5173";
 const cookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  secure: true, // Force true
+  sameSite: "none", // Force none
   path: "/",
 };
 async function githubRedirect(req, res) {
